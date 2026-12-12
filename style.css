@@ -177,14 +177,12 @@ header:empty{display:none}
 .intro>.archive-home img{width:30px;height:30px;filter:grayscale(1) contrast(1.9)}
 @media(max-width:700px){.intro>.archive-home{top:10px;right:5%;padding:8px}.intro>.archive-home img{width:28px;height:28px}}
 
-/* Restrained early-iPhone tactility: segmented playback and immediate pressed feedback. */
-.bgm-player{gap:0;border:1px solid #1a1a1a55;border-radius:6px;background:linear-gradient(#f5f1e8,#dcd7cd);box-shadow:inset 0 1px 0 #fff9,0 1px 1px #1a1a1a14;color:var(--ink)}
-.bgm-player,.bgm-player *{}
-.bgm-player button{width:34px;height:30px;padding:0;border:0;border-right:1px solid #1a1a1a30;border-radius:0;background:transparent;color:inherit;box-shadow:inset 0 1px 0 #fff6;transition:background .12s,box-shadow .12s,transform .12s;opacity:1}
-.bgm-player button:first-child{border-radius:5px 0 0 5px}.bgm-player button:hover{background:#ffffff30;opacity:1}
-.bgm-player button[aria-pressed=true],.bgm-player button:active{background:linear-gradient(#c7c2b9,#ded9cf);box-shadow:inset 0 2px 3px #1a1a1a35;opacity:1}
+/* Let the playback controls sit directly on the page. */
+.bgm-player{gap:0;border:0;background:transparent;box-shadow:none;color:var(--ink)}
+.bgm-player button{width:34px;height:30px;padding:0;border:0;background:transparent;color:inherit;box-shadow:none;transition:color .12s,transform .12s;opacity:1}
+.bgm-player button:hover,.bgm-player button[aria-pressed=true]{color:var(--oxide);opacity:1}
 .bgm-player button:active{transform:translateY(1px)}.bgm-player svg{width:10px;height:10px}
-.bgm-player #bgm-time{display:flex;align-items:center;height:30px;padding:0 10px;font-size:10px;font-weight:500;letter-spacing:0;white-space:nowrap}
+.bgm-player #bgm-time{display:flex;align-items:center;height:30px;padding:0 0 0 8px;font-size:10px;font-weight:500;letter-spacing:0;white-space:nowrap}
 .card{transition:transform .22s ease,box-shadow .22s ease}.card:active{transform:translateY(-1px) scale(.99) rotate(var(--card-angle,0deg));transition-duration:.1s}
 .archive-home:active{transform:translateY(1px) scale(.97)}#years a:active{transform:translateY(1px)}
 .close{width:44px;height:44px;display:flex;align-items:center;justify-content:center;padding:0}
@@ -208,10 +206,10 @@ header:empty{display:none}
   --cover-title-width: clamp(112px, 12.5vw, 175px);
   --cover-column-gap: clamp(12px, 2vw, 28px);
   display: grid;
-  grid-template-columns: var(--cover-title-width) minmax(0, 1fr);
+  grid-template-columns: var(--cover-title-width) minmax(0, clamp(220px, 30vw, 350px)) minmax(max-content, 1fr);
   align-items: center;
   gap: 16px var(--cover-column-gap);
-  width: min(100%, 615px);
+  width: 100%;
 }
 .intro-brand {
   grid-area: 1 / 1;
@@ -278,14 +276,15 @@ header:empty{display:none}
   transform: rotate(-8deg);
 }
 .intro-meta {
-  grid-area: 2 / 1 / auto / -1;
+  grid-area: 1 / 3;
+  align-self: end;
+  justify-self: end;
   display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 10px var(--cover-column-gap);
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 6px;
 }
 .intro-meta .archive-identity {
-  flex: 0 1 var(--cover-title-width);
   margin: 0;
   white-space: nowrap;
 }
@@ -340,10 +339,15 @@ header:empty{display:none}
 }
 @media (max-width: 700px) {
   .intro { padding: 32px 5% 20px; }
-  .intro-layout { --cover-title-width: clamp(76px, 26vw, 130px); --cover-column-gap: 12px; row-gap: 12px; }
+  .intro-layout {
+    --cover-title-width: clamp(76px, 26vw, 130px);
+    --cover-column-gap: 12px;
+    grid-template-columns: var(--cover-title-width) minmax(0, 1fr);
+    row-gap: 10px;
+  }
   .intro h1 { font-size: clamp(72px, 23vw, 108px); }
   .intro-art { width: min(100%, 240px); }
-  .intro-meta .archive-identity { flex-basis: auto; }
+  .intro-meta { grid-area: 2 / 1 / auto / -1; gap: 2px; }
   .year-section { padding-top: 32px; column-gap: 12px; }
   .year-section > .grid { gap: 38px 16px; padding: 28px 6px 10px; }
 }
@@ -386,17 +390,6 @@ header:empty{display:none}
 }
 .card, .card:hover, .card:focus-visible {
   background: #fff;
-}
-.bgm-player {
-  background: linear-gradient(#fff 55%, #f7f7f7);
-  box-shadow: inset 0 1px 0 #fff, 0 1px 2px #1a1a1a1a;
-}
-.bgm-player button:hover {
-  background: #f5f5f5;
-}
-.bgm-player button[aria-pressed=true], .bgm-player button:active {
-  background: linear-gradient(#e3e3e3, #f3f3f3);
-  box-shadow: inset 0 1px 3px #1a1a1a33;
 }
 
 /* Large printed marks sit between the section surface and its card row. */
