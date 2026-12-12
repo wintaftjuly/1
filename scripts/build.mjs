@@ -38,8 +38,10 @@ for (const font of ['ChillJinshuSongHeavy','Danjo-YearDigits']) {
 }
 const grainFile = 'assets/print/grain.png';
 css = css.replaceAll(grainFile, assetUrl(grainFile));
-const homeIcon = 'assets/icons/horse-home.png';
+const homeIcon = 'assets/icons/book-home.png';
 const homeIconUrl = assetUrl(homeIcon);
+const coverHorse = 'assets/icons/horse-home.png';
+const coverHorseUrl = assetUrl(coverHorse);
 const graphicAssets = new Map();
 for (const name of ['angle','cross','stroke','loop','marks','triangle','wave']) {
  const file = 'assets/graphics/' + name + '.svg';
@@ -97,6 +99,7 @@ function compile(template, script, compiledCss=css) {
   .replace(/<link rel="stylesheet" href="[^"]+">/, `<style>${compiledCss}</style>`)
   .replace('href="favicon.svg"', `href="${favicon}"`)
   .replaceAll(homeIcon, homeIconUrl)
+  .replaceAll(coverHorse, coverHorseUrl)
   .replaceAll('assets/graphics/cross.svg', graphicAssets.get('assets/graphics/cross.svg'))
   .replace(/<script src="[^"]+" defer><\/script>/, '')
   .replace('</body>', `<script>${script}</script></body>`);

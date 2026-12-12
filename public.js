@@ -21,6 +21,7 @@ function validateCopy(data) {
   if (typeof value !== 'string' || value.length > 600) throw Error('Invalid text');
   next[key] = value;
  }
+ if (next.titleLead.trim() === '是' && next.titleAccent.trim() === '.否') next.titleAccent = '否';
  if (/^VIEW STORY/i.test(next.viewStory)) next.viewStory = '더보기';
  next.spine = next.spine.replace(/\s*[—–-]\s*\d+\s*\/\s*∞\s*$/, '');
  next.spine = next.spine.charAt(0).toUpperCase() + next.spine.slice(1).toLowerCase();
@@ -29,7 +30,8 @@ function validateCopy(data) {
 }
 function applyCopy() {
  document.querySelectorAll('[data-copy]').forEach(node => { if (node.dataset.copy in siteCopy) node.textContent = siteCopy[node.dataset.copy]; });
- document.title = [siteCopy.titleLead, siteCopy.titleAccent].filter(Boolean).join(' ') || 'Character Archive';
+ const isArchiveLogo = siteCopy.titleLead.trim() === '是' && siteCopy.titleAccent.trim() === '否';
+ document.title = isArchiveLogo ? '是否' : [siteCopy.titleLead, siteCopy.titleAccent].filter(Boolean).join(' ') || 'Character Archive';
 }
 function showDetail(id) {
  const row = records.find(record => record.id === id); if (!row) return;
