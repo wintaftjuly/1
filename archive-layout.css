@@ -181,6 +181,7 @@ html.public-archive {
 .public-archive .year-heading::after { width:5px;height:38px;margin:28px auto 0; }
 .public-archive .card-name { font-size:clamp(14px,1.38vw,18px); }
 .public-archive .card-community { font-size:clamp(11px,1.02vw,13px); font-weight:500; padding:0 3px; margin-top:5px; }
+.public-archive #detail-community {font-weight:400;font-synthesis:none;}
 .public-archive .card .portrait { max-height:none; }
 .public-archive .card .portrait img { filter:none; }
 .public-archive .character-list,.public-archive .preview-mark,.public-archive .small-year { display:none; }
