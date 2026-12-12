@@ -364,8 +364,7 @@ html:has(#bookshelf[open]) {overflow:hidden;}
   clip-path:polygon(50% 0,64% 34%,100% 37%,72% 61%,81% 97%,50% 77%,19% 97%,28% 61%,0 37%,36% 34%);
 }
 @media (max-width:1023px),(pointer:coarse){
-  .public-archive .recent-books .book-cover,
-  .public-archive .shelf-thumb img {filter:url(#book-threshold);}
+  .public-archive .recent-books .book-cover {filter:url(#book-threshold);}
 }
 @media (max-width:740px),(pointer:coarse){
   .public-archive .shelf-open {height:44px;margin-right:-9px;}
