@@ -3,6 +3,7 @@ import { createHash } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import { resolve } from 'node:path';
 import { bookRow } from '../shared/books.mjs';
+import { assembleShelf, topBooks, digest } from './bookshelf.mjs';
 const root = fileURLToPath(new URL('../', import.meta.url));
 // HTML parsing normalizes CRLF; CSP hashes must use the same LF source.
 const read = file => readFileSync(resolve(root, file), 'utf8').replace(/\r\n?/g, '\n');
@@ -93,14 +94,20 @@ app = `const BUNDLED_TAPES=${encode(tapes)};\n${app}`;
 app = app.replaceAll('</script', '<\\/script');
 const hash = text => `'sha256-${createHash('sha256').update(text).digest('base64')}'`;
 const favicon = `data:image/svg+xml;base64,${Buffer.from(read('favicon.svg')).toString('base64')}`;
-const recentBooks = JSON.parse(read('recent-books.json'));
-if (!Array.isArray(recentBooks) || recentBooks.length > 5 ||
-    recentBooks.some(book => !book || typeof book.title !== 'string' || !book.title.trim() ||
-      typeof book.author !== 'string' || book.title.length > 500 || book.author.length > 500)) {
- throw Error('recent-books.json must contain up to five book titles and authors.');
+const shelfAssets=new Map(), prints=Object.create(null);
+for(const file of readdirSync(resolve(root,'assets/print/shelf')).sort()){
+ const pack=read('assets/print/shelf/'+file);
+ if(file!==digest(pack)+'.json')throw Error('Bad print pack '+file);
+ Object.assign(prints,JSON.parse(pack));
 }
+const shelf=assembleShelf(JSON.parse(read('recent-books.json')),prints,(file,bytes)=>shelfAssets.set(file,bytes));
+const shelfData=encode(shelf);
+const shelfFile='shelf.'+digest(shelfData)+'.json';
+shelfAssets.set(shelfFile,shelfData);
+const recentBooks=topBooks(shelf);
 const bookRows = recentBooks.map(bookRow).join('');
 const lettering = JSON.parse(read('assets/print/years.json'));
+lettering.mobileYear=JSON.parse(read('assets/print/mobile-years.json'));
 for (const key of ['title','author']) {
  lettering[key] = recentBooks.map(book => {
   const print = book[key+'Art'];
@@ -121,17 +128,43 @@ for(const [role,labels] of Object.entries(lettering)){
   delete art.src;
  }
 }
+const titleArt=JSON.parse(read('assets/print/books-heading.json'));
+printCss+='.shelf-heading{--print-art:url("'+titleArt.src+'");--print-width:'+titleArt.w+';--print-height:'+titleArt.h+'}';
 const printFile=stylesheet('artwork',printCss);
+const shelfButton=`
+  <button type="button" class="shelf-open" aria-label="최근 읽은 책 전체 보기" aria-haspopup="dialog" aria-controls="bookshelf" title="최근 읽은 책">
+   <svg viewBox="0 0 16 14" aria-hidden="true" focusable="false"><path fill="currentColor" d="M0 0h16v2H0zM2 5h12v2H2zM4 9h8l-4 5z"/></svg>
+  </button>`;
+const shelfDialog=`
+<dialog id="bookshelf" aria-labelledby="shelf-title" data-source="${shelfFile}">
+ <div class="shelf-top">
+  <h2 id="shelf-title"><span class="print-text">최근 읽은 책</span><span aria-hidden="true" class="print-ink shelf-heading"></span></h2>
+  <div class="shelf-tools">
+   <input id="shelf-search" type="search" aria-label="제목 또는 작가 검색" autocomplete="off" hidden>
+   <button type="button" class="shelf-find" aria-expanded="false" aria-controls="shelf-search" aria-label="책 검색">
+    <svg aria-hidden="true" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2"><circle cx="7.3" cy="7.3" r="5.5"/><path d="m11.3 11.3 5.3 5.3"/></svg>
+   </button>
+   <button type="button" class="close" autofocus aria-label="닫기"><svg aria-hidden="true" viewBox="0 0 18 18" stroke="currentColor" stroke-width="2"><path d="M2 2l14 14M16 2 2 16"/></svg></button>
+  </div>
+ </div>
+ <div class="shelf-body">
+  <div class="shelf-preview" aria-hidden="true"></div>
+  <div class="shelf-scroll">
+   <p class="shelf-status" role="status"></p>
+   <ol class="shelf-list" role="list"></ol>
+  </div>
+ </div>
+</dialog>`;
 const readingList = recentBooks.length ? `
  <section class="recent-books" aria-label="최근 완독한 책">
   <ol role="list">${bookRows}</ol>
-  <svg class="book-page-tail" viewBox="0 0 22 13" aria-hidden="true" focusable="false">
-   <path d="M1 2h19l-4 4M4 6h13l-4 4M7 10h7l-2 2" fill="none" stroke="currentColor"/>
-  </svg>
+  <!-- shelf-toggle -->
  </section>` : '';
 const editorTemplate = read('src/index.html').replace('<!-- recent-books -->', () => readingList);
 const publicCopy = {...JSON.parse(read('settings.json')),titleLead:'',titleAccent:'',managerTitle:''};
 let publicTemplate = editorTemplate
+ .replace('<!-- shelf-toggle -->',()=>shelfButton)
+ .replace('<dialog id="detail">',()=>shelfDialog+'\n<dialog id="detail">')
  .replace(/(<(?:span|em) data-copy="(?:titleLead|titleAccent)">)[^<]*/g,'$1')
  .replace('assets/audio/bgm.mp3',assetUrl('assets/audio/bgm-stream.mp3'))
  .replace('class="copy-loading"', 'class="public-archive archive-loading copy-pending"')
@@ -160,12 +193,18 @@ function compile(template, script, compiledCss=css) {
   .replace('</body>', `<script>${script}</script></body>`);
  const headers = `/*\n  Content-Security-Policy: ${csp}\n  X-Content-Type-Options: nosniff\n  Referrer-Policy: no-referrer\n  Permissions-Policy: camera=(), microphone=(), geolocation=()\n/assets/published/*\n  Cache-Control: public, max-age=31536000, immutable\n` + [...externalAssets.values()].map(file=>`/${file}\n  Cache-Control: public, max-age=31536000, immutable\n`).join('');
  const sheets=isReader?[sheet,printFile]:[sheet];
- return {html,sheets,headers:headers+sheets.map(file=>'/'+file+'\n  Cache-Control: public, max-age=31536000, immutable\n').join('')};
+ const files=[...sheets,...shelfAssets.keys()];
+ return {html,sheets,headers:headers+files.map(file=>'/'+file+'\n  Cache-Control: public, max-age=31536000, immutable\n').join('')};
 }
 function outputDirectory(name, bundle) {
  const output = resolve(root, name); rmSync(output, { recursive: true, force: true }); mkdirSync(output, { recursive: true });
  writeFileSync(resolve(output, 'index.html'), bundle.html); writeFileSync(resolve(output, '_headers'), bundle.headers);
  for(const file of bundle.sheets)writeFileSync(resolve(output,file),generated.get(file));
+ for(const [file,bytes] of shelfAssets){
+  if(name==='dist-admin'&&file===shelfFile)continue;
+  mkdirSync(resolve(output,file,'..'),{recursive:true});
+  writeFileSync(resolve(output,file),bytes);
+ }
  for (const file of ['archive.json','settings.json','.nojekyll','favicon.svg']) copyFileSync(resolve(root,file),resolve(output,file));
  if(name==='dist'){writeFileSync(resolve(output,'archive.json'),'[]');writeFileSync(resolve(output,'settings.json'),encode(publicCopy));}
  mkdirSync(resolve(output,'assets/fonts'),{recursive:true}); copyFileSync(resolve(root,'assets/fonts/Pretendard-OFL.txt'),resolve(output,'assets/fonts/Pretendard-OFL.txt'));

@@ -1,5 +1,5 @@
 /*
-  Content-Security-Policy: default-src 'self'; script-src 'self' 'sha256-sb6dHTlJ+WB+LeSWT7B4YVZoVlKSqkMOL0H+0N5ta8Y='; style-src 'self' 'sha256-thkFVhPDJPMwsrVT9zLGO6V4OsV+LPdiNtV/ZKD83q4='; img-src 'self' data: https:; media-src 'self'; font-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'none'
+  Content-Security-Policy: default-src 'self'; script-src 'self' 'sha256-1L5D+SKy1gCDXlnoM/T0yoHQmSgu/U/D8DqfsgRBkEQ='; style-src 'self' 'sha256-thkFVhPDJPMwsrVT9zLGO6V4OsV+LPdiNtV/ZKD83q4='; img-src 'self' data: https:; media-src 'self'; font-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'none'
   X-Content-Type-Options: nosniff
   Referrer-Policy: no-referrer
   Permissions-Policy: camera=(), microphone=(), geolocation=()
@@ -89,7 +89,63 @@
   Cache-Control: public, max-age=31536000, immutable
 /assets/audio/bgm-stream.ed86b81c9ed23dee.mp3
   Cache-Control: public, max-age=31536000, immutable
-/archive.5f25f6cce1379c6f.css
+/archive.0bf9e04fd8afc13b.css
   Cache-Control: public, max-age=31536000, immutable
-/artwork.a22a2a6020268154.css
+/artwork.81ce62c1de3d9532.css
+  Cache-Control: public, max-age=31536000, immutable
+/assets/covers/1b4abeae660a6fad97096643.webp
+  Cache-Control: public, max-age=31536000, immutable
+/assets/covers/bc1fcdc9c12a28c99764b286.webp
+  Cache-Control: public, max-age=31536000, immutable
+/assets/covers/c69d28a1e7b336b81a64e0e1.webp
+  Cache-Control: public, max-age=31536000, immutable
+/assets/covers/a18e840f00e3b3d71a630cd5.webp
+  Cache-Control: public, max-age=31536000, immutable
+/assets/covers/a1ef3d594018b38f32509ad7.webp
+  Cache-Control: public, max-age=31536000, immutable
+/assets/covers/40f249683ae4d4cdabe5ca28.webp
+  Cache-Control: public, max-age=31536000, immutable
+/assets/covers/4491eb9365e906686086c5f5.webp
+  Cache-Control: public, max-age=31536000, immutable
+/assets/covers/96ddf59bc9e6a0e80e32480b.webp
+  Cache-Control: public, max-age=31536000, immutable
+/assets/covers/a65df63aa96bab17e8e0c934.webp
+  Cache-Control: public, max-age=31536000, immutable
+/assets/covers/b64ff517019eba862c0b4e48.webp
+  Cache-Control: public, max-age=31536000, immutable
+/assets/covers/95c22e07807aeedb4fb17dd8.webp
+  Cache-Control: public, max-age=31536000, immutable
+/assets/covers/c4cd200dfecb0b4edaac2cb8.webp
+  Cache-Control: public, max-age=31536000, immutable
+/assets/covers/bb6144438e2b169dfc0a8ee7.webp
+  Cache-Control: public, max-age=31536000, immutable
+/assets/covers/d047e1d3d9b11032be11bc6f.webp
+  Cache-Control: public, max-age=31536000, immutable
+/assets/covers/8b08b0a231ebff333da29eb7.webp
+  Cache-Control: public, max-age=31536000, immutable
+/assets/covers/0ebd43301c2de2b8b0550d98.webp
+  Cache-Control: public, max-age=31536000, immutable
+/assets/covers/b23cd21294562880f92281c2.webp
+  Cache-Control: public, max-age=31536000, immutable
+/assets/covers/10ee2782d3af5c1ccaf542b5.webp
+  Cache-Control: public, max-age=31536000, immutable
+/assets/covers/31a3d13589af1da37f19e5c1.webp
+  Cache-Control: public, max-age=31536000, immutable
+/assets/covers/b0d20d63ce068cec8c35b443.webp
+  Cache-Control: public, max-age=31536000, immutable
+/assets/covers/28a6778c0cdf88162f552b5b.webp
+  Cache-Control: public, max-age=31536000, immutable
+/assets/covers/5558aba808fddf921fda465d.webp
+  Cache-Control: public, max-age=31536000, immutable
+/assets/covers/cfb60f31ab56e987e7d09bcb.webp
+  Cache-Control: public, max-age=31536000, immutable
+/assets/covers/cc7b69cbdc9000c4e916f4a0.webp
+  Cache-Control: public, max-age=31536000, immutable
+/assets/covers/a4cd0c68d60b04e0f989a163.webp
+  Cache-Control: public, max-age=31536000, immutable
+/assets/covers/3f9586fcc1f8b4655aec8b3a.webp
+  Cache-Control: public, max-age=31536000, immutable
+/assets/covers/76478c2b23445078676d599e.webp
+  Cache-Control: public, max-age=31536000, immutable
+/shelf.025091559c29d75b05755069.json
   Cache-Control: public, max-age=31536000, immutable

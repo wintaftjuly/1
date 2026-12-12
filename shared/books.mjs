@@ -18,10 +18,13 @@ export function publicCover(value) {
     if (url.protocol !== 'https:' || url.username || url.password || url.port) return '';
     const path = url.pathname;
     const kyobo = url.hostname === 'contents.kyobobook.co.kr' &&
-      /^\/sih\/fit-in\/\d+x\d+\/pdt\/\d{13}\.(?:jpe?g|png|webp)$/i.test(path);
-    const minumsa = url.hostname === 'minumsa.minumsa.com' &&
+      /^\/(?:(?:sih\/fit-in\/\d+x\d+\/)?pdt\/[0-9A-Z]{13}|prvw\/[a-z0-9/]+)\.(?:jpe?g|png|webp)$/i.test(path);
+    const minumsa = ['minumsa.minumsa.com','goldenbough.minumsa.com'].includes(url.hostname) &&
       /^\/wp-content\/uploads\/bookcover\/[\w.%-]+\.(?:jpe?g|png|webp)$/i.test(path);
-    return kyobo || minumsa ? url.origin + path : '';
+    const aladin = url.hostname === 'image.aladin.co.kr' &&
+      /^\/product\/\d+\/\d+\/(?:cover\d*|letslook)\/[\w!-]+\.(?:jpe?g|png|webp)$/i.test(path);
+    const other = /^(?:contents\.sixshop\.com\/thumbnails\/uploadedFiles|cover\.millie\.co\.kr\/service\/cover|gongsangondo\.shop\/web\/upload|t1\.daumcdn\.net\/brunch\/service|cdn\.011st\.com\/11dims|cover\.bookoob\.co\.kr\/\d+|image[67]\.coupangcdn\.com\/image\/vendor_inventory|cdn\.imweb\.me\/thumbnail|file\.mk\.co\.kr\/meet\/neds|images-na\.ssl-images-amazon\.com\/images\/I|image\.yes24\.com\/(?:momo|goods)|pbs\.twimg\.com\/media)\/[\w.,!/-]+\.(?:jpe?g|png|webp)$/i.test(url.hostname + path);
+    return kyobo || minumsa || aladin || other ? url.origin + path : '';
   } catch { return ''; }
 }
 
@@ -31,7 +34,7 @@ function validISBN(value) {
 }
 
 export function bookLink({title, author, cover, isbn, productId}) {
-  const src = publicCover(cover);
+  const src = /^assets\/covers\/[a-f0-9]{24}\.webp$/.test(cover) ? cover : publicCover(cover);
   const barcode = validISBN(isbn) ? isbn : src.match(/\/pdt\/(\d{13})\./)?.[1];
   const id = typeof productId === 'string' && /^S\d{12}$/.test(productId) ? productId : editions.get(barcode);
   if (id) return {src, href: 'https://product.kyobobook.co.kr/detail/' + id, direct: true};
