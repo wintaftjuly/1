@@ -223,7 +223,12 @@ const publicBundle = compile(publicTemplate, reader,publicCss), editorBundle = c
 // This preview is separate from both the character archive and the editor.
 const bookAssets=new Map();
 const notes=readingIndex(shelfRows,read,(file,bytes)=>bookAssets.set(file,bytes));
-const js='const BOOK_NOTES='+encode(notes)+';\n'+read('shelf.js')+'\n'+read('reader.js');
+const labels=Object.fromEntries([...new Set(['전체','Transcription','Review',...notes.flatMap(n=>n.categories)])].map(name=>{
+ const lines=prints[digest('category:'+name)];
+ if(!lines?.length)throw Error('Missing reading label');
+ return [name,lines];
+}));
+const js='const BOOK_NOTES='+encode(notes)+';\nconst BOOK_LABELS='+encode(labels)+';\n'+read('shelf.js')+'\n'+read('reader.js');
 const scriptFile='reader.'+digest(js)+'.js';
 const pageCSS=read('books.css')+'\n@media(pointer:coarse){@font-face{font-family:"ArchiveText";src:url("../'+externalAssets.get(fontFile)+'") format("woff2");font-weight:400;font-display:swap}}';
 const styleFile='books.'+digest(pageCSS)+'.css';

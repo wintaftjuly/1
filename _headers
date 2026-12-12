@@ -1,5 +1,5 @@
 /*
-  Content-Security-Policy: default-src 'self'; script-src 'self' 'sha256-Tnzz3FSDZRNe/d8gbC/KHFw4gK95Z2hFyQs4Mg84ksY='; style-src 'self' 'sha256-thkFVhPDJPMwsrVT9zLGO6V4OsV+LPdiNtV/ZKD83q4='; img-src 'self' data: https:; media-src 'self'; font-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'none'
+  Content-Security-Policy: default-src 'self'; script-src 'self' 'sha256-UK/kXQaCjRZWCPrJZpVtuHvICtqpCwvFEE18UQxy98A='; style-src 'self' 'sha256-thkFVhPDJPMwsrVT9zLGO6V4OsV+LPdiNtV/ZKD83q4='; img-src 'self' data: https:; media-src 'self'; font-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'none'
   X-Content-Type-Options: nosniff
   Referrer-Policy: no-referrer
   Permissions-Policy: camera=(), microphone=(), geolocation=()
@@ -153,7 +153,7 @@
   Cache-Control: no-cache
 /books/index.html
   Cache-Control: no-cache
-/books/books.0177969500b0946f3e1da21f.css
+/books/books.9fb0938ad78257dec7b9f729.css
   Cache-Control: public, max-age=31536000, immutable
-/books/reader.749d69090a2ce2935ca70f1e.js
+/books/reader.51c75fb9b89867c4b7f9f9e3.js
   Cache-Control: public, max-age=31536000, immutable

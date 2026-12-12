@@ -47,6 +47,18 @@
    <feFuncB type="discrete" tableValues=".10196 .10196 .10196 1 1"/>
   </feComponentTransfer>
  </filter></defs></svg><script>const LETTERING={"year":{"2016":{"w":64,"h":276,"cls":"print-year-2016"},"2017":{"w":64,"h":276,"cls":"print-year-2017"},"2022":{"w":64,"h":276,"cls":"print-year-2022"},"2024":{"w":64,"h":276,"cls":"print-year-2024"},"2025":{"w":64,"h":276,"cls":"print-year-2025"},"2026":{"w":64,"h":276,"cls":"print-year-2026"},"2027":{"w":64,"h":276,"cls":"print-year-2027"}},"menu":{"2016":{"w":36,"h":18,"cls":"print-menu-2016"},"2017":{"w":36,"h":18,"cls":"print-menu-2017"},"2022":{"w":36,"h":18,"cls":"print-menu-2022"},"2024":{"w":36,"h":18,"cls":"print-menu-2024"},"2025":{"w":36,"h":18,"cls":"print-menu-2025"},"2026":{"w":36,"h":18,"cls":"print-menu-2026"},"2027":{"w":36,"h":18,"cls":"print-menu-2027"}},"mobileYear":{"2016":{"w":188,"h":46,"cls":"print-mobileYear-2016"},"2017":{"w":188,"h":46,"cls":"print-mobileYear-2017"},"2022":{"w":188,"h":46,"cls":"print-mobileYear-2022"},"2024":{"w":188,"h":46,"cls":"print-mobileYear-2024"},"2025":{"w":188,"h":46,"cls":"print-mobileYear-2025"},"2026":{"w":188,"h":46,"cls":"print-mobileYear-2026"},"2027":{"w":188,"h":46,"cls":"print-mobileYear-2027"}},"title":[{"w":181,"h":16,"cls":"print-title-0"},{"w":38,"h":16,"cls":"print-title-1"},{"w":113,"h":16,"cls":"print-title-2"},{"w":77,"h":16,"cls":"print-title-3"},{"w":95,"h":16,"cls":"print-title-4"}],"author":[{"w":73,"h":16,"cls":"print-author-0"},{"w":84,"h":16,"cls":"print-author-1"},{"w":35,"h":16,"cls":"print-author-2"},{"w":40,"h":16,"cls":"print-author-3"},{"w":35,"h":16,"cls":"print-author-4"}]},PRINT_MARKS=["assets/graphics/scribble-19.f8f9983d8f538020.svg","assets/graphics/triangle.dc2458d9ca2b6f14.svg","assets/graphics/stroke.994e1abded683fba.svg","assets/graphics/scribble-40.790a2c9bc96d11c3.svg","assets/graphics/scribble-24.4b4ae752e2c2ea66.svg","assets/graphics/loop.4dffb4a4673dd2b7.svg","assets/graphics/scribble-15.f7caff78ec9bbc0e.svg","assets/graphics/scribble-39.70c50c0c9fd764bd.svg","assets/graphics/scribble-16.b053a7b6020749bb.svg","assets/graphics/scribble-18.bf874b7167339a75.svg","assets/graphics/scribble-3.887c0dd12ea11151.svg","assets/graphics/scribble-37.7327158a44f6e345.svg","assets/graphics/scribble-4.5f635d37855be838.svg","assets/graphics/wave.296743d32ca9920d.svg","assets/graphics/scribble-5.75d7735798ca92d5.svg","assets/graphics/scribble-38.95e842d2c57c72c5.svg","assets/graphics/scribble-1.f2b6ef79e4adc67b.svg","assets/graphics/scribble-23.cfae93f558f6ee4d.svg","assets/graphics/scribble-29.c81ca7abf2b1926c.svg","assets/graphics/scribble-33.f47183b2297c7eca.svg","assets/graphics/scribble-45.0274dd2ddf29ea91.svg","assets/graphics/scribble-30.9055d72bf845dbc4.svg","assets/graphics/scribble-2.9b39f01cb10f71e9.svg","assets/graphics/scribble-31.6509fb6afe4c0547.svg"];
+// Request the same edition at reading size. Retain the source for thumbnails and fallback.
+function largeCover(img,book,failed){
+ const original=book.cover;
+ let src=original;
+ if(original.startsWith('https://image.aladin.co.kr/product/'))src=original.replace(/\/cover(?:150)?\//,'/cover500/');
+ if(original.startsWith('https://contents.kyobobook.co.kr/sih/fit-in/'))src=original.replace(/\/(200|280)x0\//,'/600x0/');
+ img.onerror=()=>{
+  if(src===original){failed();return;}
+  img.onerror=failed;img.src=original;
+ };
+ img.src=src;
+}
 function setupShelf(reader){
  const dialog=$('#bookshelf'),open=$('.shelf-open'),close=dialog.querySelector('.close');
  const list=$('.shelf-list'),scroll=$('.shelf-scroll'),preview=$('.shelf-preview');
@@ -68,6 +80,7 @@ function setupShelf(reader){
   }
   return field;
  }
+ if(reader)reader.label=label;
  let raf=0;
  function follow(){
   if(!reader||narrow.matches||!current||raf)return;
@@ -96,15 +109,14 @@ function setupShelf(reader){
    if(current!==row||narrow.matches)return;
    preview.replaceChildren();
    if(img)preview.append(img);
-   if(reader)preview.append(el('span','cover-category',row.meta.categories.join('     ')));
+   if(reader)preview.append(reader.tags('cover-category',row.meta.categories));
    follow();
   };
   if(row.book.cover){
    const img=el('img');
    img.referrerPolicy='no-referrer';img.alt='';img.decoding='async';
-   img.onerror=()=>showCover(null);
    img.onload=()=>showCover(img);
-   img.src=row.book.cover;
+   largeCover(img,row.book,()=>showCover(null));
   }else showCover(null);
  }
  function makeRow(book,index){
@@ -124,7 +136,7 @@ function setupShelf(reader){
   thumb.setAttribute('aria-hidden','true');mark.setAttribute('aria-hidden','true');
   if(book.recommended)mark.classList.add('recommended');
   link.append(thumb,mark,label('shelf-name',book.title,book.t),label('shelf-author',book.author,book.a));
-  if(reader)link.append(el('span','row-category',meta.categories.join('     ')));
+  if(reader)link.append(reader.tags('row-category',meta.categories));
   link.onpointerenter=e=>{if(e.pointerType!=='touch')select(row);};
   link.onfocus=()=>select(row);
   li.append(link);
@@ -177,7 +189,12 @@ function setupShelf(reader){
  if(reader){
   const categories=[...new Set(reader.notes.flatMap(note=>note.categories))].sort((a,b)=>a.localeCompare(b,'ko'));
   for(const value of categories)category.add(new Option(value,value));
-  category.onchange=filter;
+  const caption=el('span','selected-category');
+  caption.setAttribute('aria-hidden','true');
+  category.before(caption);
+  const updateCaption=()=>caption.replaceChildren(reader.tags('category-value',[category.value||'전체']));
+  updateCaption();
+  category.onchange=()=>{updateCaption();filter();};
   load();
  }else{
   open.onclick=()=>{

@@ -9,6 +9,11 @@ function el(tag,cls,text){
 const reader=$('#book-reader'),content=$('.reader-content'),back=$('.reader-back');
 const stack=[];
 let current,request;
+function tags(cls,values){
+ const line=el('span',cls);
+ for(const word of values)line.append(shelfReader.label('book-word',word,BOOK_LABELS[word]));
+ return line;
+}
 function inline(node,text){
  // Render only the few inline formats present in the journal. All other text stays literal.
  let start=0;
@@ -41,7 +46,9 @@ function write(page){
   const heading=s.match(/^(#{1,3}) (.+)$/);
   if(heading){
    const title=el(heading[1].length===1?'h3':'h4');
-   inline(title,heading[2]);article.append(title);continue;
+   if(['Review','Transcription'].includes(heading[2]))title.append(tags('section-label',[heading[2]]));
+   else inline(title,heading[2]);
+   article.append(title);continue;
   }
   if(/^([-*] |\d+\. )/.test(s)&&s.split('\n').every(line=>/^([-*] |\d+\. )/.test(line))){
    const list=el(/^\d/.test(s)?'ol':'ul');
@@ -69,10 +76,10 @@ function metaPanel({book,meta,link}){
    button.setAttribute('aria-label',expanded?'표지 줄이기':'표지 크게 보기');
    content.scrollTop=0;
   });
-  img.onerror=()=>button.remove();img.src=book.cover;button.append(img);box.append(button);
+  largeCover(img,book,()=>button.remove());button.append(img);box.append(button);
  }
  if(book.author)labels.append(link.querySelector('.shelf-author').cloneNode(true));
- if(meta.categories.length)labels.append(el('p','reader-category',meta.categories.join('     ')));
+ if(meta.categories.length)labels.append(tags('reader-category',meta.categories));
  box.append(labels);return box;
 }
 async function show(row){
@@ -116,4 +123,5 @@ reader.addEventListener('click',event=>{
  const b=reader.getBoundingClientRect();
  if(event.clientX<b.left||event.clientX>b.right||event.clientY<b.top||event.clientY>b.bottom)reader.close();
 });
-setupShelf({notes:BOOK_NOTES,show});
+const shelfReader={notes:BOOK_NOTES,show,tags};
+setupShelf(shelfReader);

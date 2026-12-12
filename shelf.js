@@ -1,3 +1,15 @@
+// Request the same edition at reading size. Retain the source for thumbnails and fallback.
+function largeCover(img,book,failed){
+ const original=book.cover;
+ let src=original;
+ if(original.startsWith('https://image.aladin.co.kr/product/'))src=original.replace(/\/cover(?:150)?\//,'/cover500/');
+ if(original.startsWith('https://contents.kyobobook.co.kr/sih/fit-in/'))src=original.replace(/\/(200|280)x0\//,'/600x0/');
+ img.onerror=()=>{
+  if(src===original){failed();return;}
+  img.onerror=failed;img.src=original;
+ };
+ img.src=src;
+}
 function setupShelf(reader){
  const dialog=$('#bookshelf'),open=$('.shelf-open'),close=dialog.querySelector('.close');
  const list=$('.shelf-list'),scroll=$('.shelf-scroll'),preview=$('.shelf-preview');
@@ -19,6 +31,7 @@ function setupShelf(reader){
   }
   return field;
  }
+ if(reader)reader.label=label;
  let raf=0;
  function follow(){
   if(!reader||narrow.matches||!current||raf)return;
@@ -47,15 +60,14 @@ function setupShelf(reader){
    if(current!==row||narrow.matches)return;
    preview.replaceChildren();
    if(img)preview.append(img);
-   if(reader)preview.append(el('span','cover-category',row.meta.categories.join('     ')));
+   if(reader)preview.append(reader.tags('cover-category',row.meta.categories));
    follow();
   };
   if(row.book.cover){
    const img=el('img');
    img.referrerPolicy='no-referrer';img.alt='';img.decoding='async';
-   img.onerror=()=>showCover(null);
    img.onload=()=>showCover(img);
-   img.src=row.book.cover;
+   largeCover(img,row.book,()=>showCover(null));
   }else showCover(null);
  }
  function makeRow(book,index){
@@ -75,7 +87,7 @@ function setupShelf(reader){
   thumb.setAttribute('aria-hidden','true');mark.setAttribute('aria-hidden','true');
   if(book.recommended)mark.classList.add('recommended');
   link.append(thumb,mark,label('shelf-name',book.title,book.t),label('shelf-author',book.author,book.a));
-  if(reader)link.append(el('span','row-category',meta.categories.join('     ')));
+  if(reader)link.append(reader.tags('row-category',meta.categories));
   link.onpointerenter=e=>{if(e.pointerType!=='touch')select(row);};
   link.onfocus=()=>select(row);
   li.append(link);
@@ -128,7 +140,12 @@ function setupShelf(reader){
  if(reader){
   const categories=[...new Set(reader.notes.flatMap(note=>note.categories))].sort((a,b)=>a.localeCompare(b,'ko'));
   for(const value of categories)category.add(new Option(value,value));
-  category.onchange=filter;
+  const caption=el('span','selected-category');
+  caption.setAttribute('aria-hidden','true');
+  category.before(caption);
+  const updateCaption=()=>caption.replaceChildren(reader.tags('category-value',[category.value||'전체']));
+  updateCaption();
+  category.onchange=()=>{updateCaption();filter();};
   load();
  }else{
   open.onclick=()=>{
