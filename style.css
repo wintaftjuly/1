@@ -302,8 +302,9 @@ header:empty{display:none}
   color: #a51d23;
 }
 .recent-books ol {
+  position: relative;
   display: grid;
-  gap: 3px;
+  gap: 0;
   margin: 0;
   padding: 0;
   list-style: none;
@@ -313,12 +314,48 @@ header:empty{display:none}
   word-break: keep-all;
   overflow-wrap: anywhere;
 }
-.recent-books li {
+.recent-books .book-link {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
-  align-items: baseline;
+  align-items: center;
+  min-height: 22px;
+  color: inherit;
+  text-decoration: none;
   column-gap: 8px;
 }
+.book-link:focus-visible { outline: 1px solid currentColor; outline-offset: 1px; }
+.book-link:is(:hover,:focus-visible) .book-title {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.book-cover {
+  pointer-events: none;
+  object-fit: contain;
+  display: block;
+  width: 14px;
+  height: 20px;
+}
+.recent-books .book-link:has(.book-cover) { grid-template-columns: 14px minmax(0, 1fr) auto; }
+@media (pointer: coarse) {
+  .recent-books .book-link { min-height: 36px; }
+}
+@media (min-width: 1024px) and (hover: hover) and (pointer: fine) {
+  .recent-books .book-link:has(.book-cover) { grid-template-columns: minmax(0, 1fr) auto; }
+  .book-cover {
+    position: absolute;
+    right: calc(100% + 22px);
+    top: 0;
+    width: 94px;
+    height: 130px;
+    object-position: top right;
+    opacity: 0;
+    transform: translateY(3px);
+    transition: opacity .12s ease, transform .15s ease;
+  }
+  .book-link:is(:hover,:focus-visible) .book-cover { opacity: 1; transform: none; }
+  .recent-books ol:has(.book-link:hover) .book-link:not(:hover) .book-cover { opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) { .book-cover { transition: none; transform: none; } }
 .book-title { text-align: left; }
 .book-author {
   max-width: 9em;

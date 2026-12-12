@@ -1,7 +1,8 @@
-import { cpSync, copyFileSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { cpSync, copyFileSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import { resolve } from 'node:path';
+import { bookRow } from '../shared/books.mjs';
 const root = fileURLToPath(new URL('../', import.meta.url));
 // HTML parsing normalizes CRLF; CSP hashes must use the same LF source.
 const read = file => readFileSync(resolve(root, file), 'utf8').replace(/\r\n?/g, '\n');
@@ -17,7 +18,7 @@ for (let i = 1; i <= 8; i++) {
   const path = `assets/portrait-${i}.svg`;
   portraits[path] = `data:image/svg+xml;base64,${Buffer.from(read(path)).toString('base64')}`;
 }
-let css = read('style.css');
+let css = read('style.css') + '\n' + read('archive-layout.css');
 for (const file of ['cursor-arrow.svg', 'cursor-cross.svg']) {
   const uri = `data:image/svg+xml;base64,${Buffer.from(read(`assets/${file}`)).toString('base64')}`;
   css = css.replaceAll(`assets/${file}`, uri);
@@ -26,13 +27,20 @@ const fontFile = 'assets/fonts/OnulSamhwagothic-Regular.woff2';
 const spineFont = 'assets/fonts/Transcity-Regular.otf';
 // Versioned assets can be cached without inflating the first HTML response.
 const externalAssets = new Map();
+const generated = new Map();
+function stylesheet(name, contents) {
+ const digest=createHash('sha256').update(contents).digest('hex').slice(0,16);
+ const target=name+'.'+digest+'.css';
+ generated.set(target,contents);
+ return target;
+}
 function assetUrl(file) {
  const digest = createHash('sha256').update(readFileSync(resolve(root,file))).digest('hex').slice(0,16);
  const target = file.replace(/(\.[^.]+)$/, `.${digest}$1`);
  externalAssets.set(file,target); return target;
 }
 css = css.replaceAll(fontFile, assetUrl(fontFile)).replaceAll(spineFont, assetUrl(spineFont));
-for (const font of ['ChillJinshuSongHeavy','Danjo-YearDigits','OnulIlmaek-Ascii']) {
+for (const font of ['ChillJinshuSongHeavy','Danjo-YearDigits','OnulIlmaek-Ascii','ArchiveTitle-Bold']) {
  const file = `assets/fonts/${font}.woff2`;
  css = css.replaceAll(file, assetUrl(file));
 }
@@ -42,10 +50,19 @@ const homeIcon = 'assets/icons/book-home.png';
 const homeIconUrl = assetUrl(homeIcon);
 const coverHorse = 'assets/icons/horse-home.png';
 const coverHorseUrl = assetUrl(coverHorse);
-for (const name of ['angle','cross','stroke','loop','marks','triangle','wave']) {
- const file = 'assets/graphics/' + name + '.svg';
- css = css.replaceAll(file, assetUrl(file));
+const marks = ['triangle','stroke','loop','marks','wave','cross','angle'];
+const more = readdirSync(resolve(root,'assets/graphics')).filter(x=>/^scribble-\d+\.svg$/.test(x)).sort();
+const markUrls={};
+for (const name of [...marks.map(n=>n+'.svg'),...more]) {
+ const file = 'assets/graphics/' + name;
+ const url = assetUrl(file);
+ css = css.replaceAll(file, url);
+ markUrls[name.replace('.svg','')]=url;
 }
+const printMarks=['scribble-19','triangle','stroke','scribble-40','scribble-24','loop','scribble-15','scribble-39','scribble-16','scribble-18','scribble-3','scribble-37','scribble-4','wave','scribble-5','scribble-38','scribble-1','scribble-23','scribble-29','scribble-33','scribble-45','scribble-30','scribble-2','scribble-31'].map(name=>{
+ if(!markUrls[name]) throw Error('Missing archive decoration '+name);
+ return markUrls[name];
+});
 const cursorData = file => `data:image/svg+xml;base64,${Buffer.from(read(file)).toString('base64')}`;
 const cursors = {
   arrow: 'assets/cursors/left_ptr.svg',
@@ -82,11 +99,29 @@ if (!Array.isArray(recentBooks) || recentBooks.length > 5 ||
       typeof book.author !== 'string' || book.title.length > 500 || book.author.length > 500)) {
  throw Error('recent-books.json must contain up to five book titles and authors.');
 }
-const escapeHtml = text => text.replace(/[&<>]/g, character => ({'&':'&amp;', '<':'&lt;', '>':'&gt;'})[character]);
-const bookRows = recentBooks.map(({title, author}) => {
- const byline = author ? '<span class="book-author">' + escapeHtml(author) + '</span>' : '';
- return '<li><span class="book-title">' + escapeHtml(title) + '</span>' + byline + '</li>';
-}).join('');
+const bookRows = recentBooks.map(bookRow).join('');
+const lettering = JSON.parse(read('assets/print/years.json'));
+for (const key of ['title','author']) {
+ lettering[key] = recentBooks.map(book => {
+  const print = book[key+'Art'];
+  if (!print) return null;
+  if (!Number.isInteger(print.w) || print.w < 1 || print.w > 400 || print.h !== 16 ||
+      typeof print.src !== 'string' || print.src.length > 80000 || !/^data:image\/png;base64,iVBORw0KGgo[A-Za-z0-9+/=]+$/.test(print.src)) throw Error('Invalid book artwork');
+  return print;
+ });
+}
+// Keep complete lettering artwork cacheable outside of the initial HTML.
+let printCss='.public-archive .print-text{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}\n';
+for(const [role,labels] of Object.entries(lettering)){
+ for(const [key,art] of Object.entries(labels)){
+  if(!art)continue;
+  if(!/^\d+$/.test(key))throw Error('Invalid lettering key');
+  art.cls='print-'+role+'-'+key;
+  printCss+='.'+art.cls+'{--print-art:url("'+art.src+'");--print-width:'+art.w+';--print-height:'+art.h+'}\n';
+  delete art.src;
+ }
+}
+const printFile=stylesheet('artwork',printCss);
 const readingList = recentBooks.length ? `
  <section class="recent-books" aria-label="최근 완독한 책">
   <ol role="list">${bookRows}</ol>
@@ -99,7 +134,7 @@ const publicCopy = {...JSON.parse(read('settings.json')),titleLead:'',titleAccen
 let publicTemplate = editorTemplate
  .replace(/(<(?:span|em) data-copy="(?:titleLead|titleAccent)">)[^<]*/g,'$1')
  .replace('assets/audio/bgm.mp3',assetUrl('assets/audio/bgm-stream.mp3'))
- .replace('class="copy-loading"', 'class="archive-loading copy-pending"')
+ .replace('class="copy-loading"', 'class="public-archive archive-loading copy-pending"')
  .replace('<div id="archive"></div>', '<p id="archive-loading" role="status">아카이브를 불러오는 중…</p><div id="archive"></div>')
  .replace(/<div class="header-actions">[\s\S]*?<\/div>/, '')
  .replace(/<button id="edit-selected"[\s\S]*?<\/button>/, '')
@@ -109,28 +144,34 @@ const cursorStart = publicTemplate.indexOf('<div id="cursor"');
 publicTemplate = publicTemplate.slice(0, toolbarStart) + publicTemplate.slice(cursorStart);
 let reader = `const BUNDLED_CURSORS=${encode(cursors)};\nconst BUNDLED_PORTRAITS={};\nconst BUNDLED_ARCHIVE=[];\nconst BUNDLED_COPY=${encode(publicCopy)};\n${publishedLoader}\n${galleryLayout}\n${mediaValidation}\n${read('public.js')}\n${read('showcase.js')}\n${read('audio.js')}\n${read('spine.js')}\n${read('cursor.js')}`;
 reader = `const PUBLIC_FONT_URL=${encode(externalAssets.get(fontFile))};\n${read('shared/mobile-font.mjs').replaceAll('export function ','function ')}\n${read('shared/scroll-images.mjs').replaceAll('export function ','function ')}\nconst BUNDLED_TAPES=${encode(tapes)};\n${reader}`;
-reader = reader.replaceAll('</script', '<\\/script');
+reader = ('const LETTERING='+encode(lettering)+',PRINT_MARKS='+encode(printMarks)+';\n'+reader).replaceAll('</script', '<\\/script');
 function compile(template, script, compiledCss=css) {
+ const isReader=template.includes('public-archive');
+ const sheet=stylesheet(isReader?'archive':'editor',compiledCss);
+ const critical='html{background:#eae5db}.copy-loading body,.copy-pending [data-copy]{visibility:hidden}';
+ compiledCss=critical;
  const csp = `default-src 'self'; script-src 'self' ${hash(script)}; style-src 'self' ${hash(compiledCss)}; img-src 'self' data: https:; media-src 'self'; font-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'none'`;
  const html = template
-  .replace(/<link rel="stylesheet" href="[^"]+">/, `<style>${compiledCss}</style>`)
+  .replace(/<link rel="stylesheet" href="[^"]+">/, `<style>${critical}</style><link rel="stylesheet" href="${sheet}">${isReader?'<link rel="stylesheet" href="'+printFile+'">':''}`)
   .replace('href="favicon.svg"', `href="${favicon}"`)
   .replaceAll(homeIcon, homeIconUrl)
   .replaceAll(coverHorse, coverHorseUrl)
   .replace(/<script src="[^"]+" defer><\/script>/, '')
   .replace('</body>', `<script>${script}</script></body>`);
  const headers = `/*\n  Content-Security-Policy: ${csp}\n  X-Content-Type-Options: nosniff\n  Referrer-Policy: no-referrer\n  Permissions-Policy: camera=(), microphone=(), geolocation=()\n/assets/published/*\n  Cache-Control: public, max-age=31536000, immutable\n` + [...externalAssets.values()].map(file=>`/${file}\n  Cache-Control: public, max-age=31536000, immutable\n`).join('');
- return {html,headers};
+ const sheets=isReader?[sheet,printFile]:[sheet];
+ return {html,sheets,headers:headers+sheets.map(file=>'/'+file+'\n  Cache-Control: public, max-age=31536000, immutable\n').join('')};
 }
 function outputDirectory(name, bundle) {
  const output = resolve(root, name); rmSync(output, { recursive: true, force: true }); mkdirSync(output, { recursive: true });
  writeFileSync(resolve(output, 'index.html'), bundle.html); writeFileSync(resolve(output, '_headers'), bundle.headers);
+ for(const file of bundle.sheets)writeFileSync(resolve(output,file),generated.get(file));
  for (const file of ['archive.json','settings.json','.nojekyll','favicon.svg']) copyFileSync(resolve(root,file),resolve(output,file));
  if(name==='dist'){writeFileSync(resolve(output,'archive.json'),'[]');writeFileSync(resolve(output,'settings.json'),encode(publicCopy));}
  mkdirSync(resolve(output,'assets/fonts'),{recursive:true}); copyFileSync(resolve(root,'assets/fonts/Pretendard-OFL.txt'),resolve(output,'assets/fonts/Pretendard-OFL.txt'));
  for(const [source,target] of externalAssets){mkdirSync(resolve(output,target,'..'),{recursive:true});copyFileSync(resolve(root,source),resolve(output,target));}
  copyFileSync(resolve(root,'assets/fonts/Transcity-SOURCE.txt'),resolve(output,'assets/fonts/Transcity-SOURCE.txt'));
- for (const file of ['NotoSerifTC-OFL.txt','NotoSerifKR-OFL.txt','TitleFont-SOURCE.txt','Favicon-SOURCE.txt','ArchiveFonts-SOURCE.txt']) copyFileSync(resolve(root,'assets/fonts/'+file),resolve(output,'assets/fonts/'+file));
+ for (const file of ['ArchiveTitle-Bold-OFL.txt','NotoSerifTC-OFL.txt','NotoSerifKR-OFL.txt','TitleFont-SOURCE.txt','Favicon-SOURCE.txt','ArchiveFonts-SOURCE.txt']) copyFileSync(resolve(root,'assets/fonts/'+file),resolve(output,'assets/fonts/'+file));
  cpSync(resolve(root,'assets/audio'),resolve(output,'assets/audio'),{recursive:true});
  cpSync(resolve(root,'assets/cursors'),resolve(output,'assets/cursors'),{recursive:true});
  cpSync(resolve(root,'assets/published'),resolve(output,'assets/published'),{recursive:true});

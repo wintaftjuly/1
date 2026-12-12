@@ -1,5 +1,5 @@
 /*
-  Content-Security-Policy: default-src 'self'; script-src 'self' 'sha256-ZnWFgg4yz/IlXyiNv1UEZF1Q0Ysy0eRKZeSoTG2FOz8='; style-src 'self' 'sha256-PMFhDeQjiXNLUTuyYe+RtCuniYIyevts0giVnH6/cmM='; img-src 'self' data: https:; media-src 'self'; font-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'none'
+  Content-Security-Policy: default-src 'self'; script-src 'self' 'sha256-sb6dHTlJ+WB+LeSWT7B4YVZoVlKSqkMOL0H+0N5ta8Y='; style-src 'self' 'sha256-thkFVhPDJPMwsrVT9zLGO6V4OsV+LPdiNtV/ZKD83q4='; img-src 'self' data: https:; media-src 'self'; font-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'none'
   X-Content-Type-Options: nosniff
   Referrer-Policy: no-referrer
   Permissions-Policy: camera=(), microphone=(), geolocation=()
@@ -15,15 +15,15 @@
   Cache-Control: public, max-age=31536000, immutable
 /assets/fonts/OnulIlmaek-Ascii.458b7e2f0ff90331.woff2
   Cache-Control: public, max-age=31536000, immutable
+/assets/fonts/ArchiveTitle-Bold.e7c7406b50dba857.woff2
+  Cache-Control: public, max-age=31536000, immutable
 /assets/print/grain.14bae7ed660d68b4.png
   Cache-Control: public, max-age=31536000, immutable
 /assets/icons/book-home.ee53c625d161a310.png
   Cache-Control: public, max-age=31536000, immutable
 /assets/icons/horse-home.bb2757d6f65315d8.png
   Cache-Control: public, max-age=31536000, immutable
-/assets/graphics/angle.638a5c7ef0ef41e6.svg
-  Cache-Control: public, max-age=31536000, immutable
-/assets/graphics/cross.c37b2f5c301bcec5.svg
+/assets/graphics/triangle.dc2458d9ca2b6f14.svg
   Cache-Control: public, max-age=31536000, immutable
 /assets/graphics/stroke.994e1abded683fba.svg
   Cache-Control: public, max-age=31536000, immutable
@@ -31,9 +31,51 @@
   Cache-Control: public, max-age=31536000, immutable
 /assets/graphics/marks.1a45cbc058184709.svg
   Cache-Control: public, max-age=31536000, immutable
-/assets/graphics/triangle.dc2458d9ca2b6f14.svg
-  Cache-Control: public, max-age=31536000, immutable
 /assets/graphics/wave.296743d32ca9920d.svg
+  Cache-Control: public, max-age=31536000, immutable
+/assets/graphics/cross.c37b2f5c301bcec5.svg
+  Cache-Control: public, max-age=31536000, immutable
+/assets/graphics/angle.638a5c7ef0ef41e6.svg
+  Cache-Control: public, max-age=31536000, immutable
+/assets/graphics/scribble-1.f2b6ef79e4adc67b.svg
+  Cache-Control: public, max-age=31536000, immutable
+/assets/graphics/scribble-15.f7caff78ec9bbc0e.svg
+  Cache-Control: public, max-age=31536000, immutable
+/assets/graphics/scribble-16.b053a7b6020749bb.svg
+  Cache-Control: public, max-age=31536000, immutable
+/assets/graphics/scribble-18.bf874b7167339a75.svg
+  Cache-Control: public, max-age=31536000, immutable
+/assets/graphics/scribble-19.f8f9983d8f538020.svg
+  Cache-Control: public, max-age=31536000, immutable
+/assets/graphics/scribble-2.9b39f01cb10f71e9.svg
+  Cache-Control: public, max-age=31536000, immutable
+/assets/graphics/scribble-23.cfae93f558f6ee4d.svg
+  Cache-Control: public, max-age=31536000, immutable
+/assets/graphics/scribble-24.4b4ae752e2c2ea66.svg
+  Cache-Control: public, max-age=31536000, immutable
+/assets/graphics/scribble-29.c81ca7abf2b1926c.svg
+  Cache-Control: public, max-age=31536000, immutable
+/assets/graphics/scribble-3.887c0dd12ea11151.svg
+  Cache-Control: public, max-age=31536000, immutable
+/assets/graphics/scribble-30.9055d72bf845dbc4.svg
+  Cache-Control: public, max-age=31536000, immutable
+/assets/graphics/scribble-31.6509fb6afe4c0547.svg
+  Cache-Control: public, max-age=31536000, immutable
+/assets/graphics/scribble-33.f47183b2297c7eca.svg
+  Cache-Control: public, max-age=31536000, immutable
+/assets/graphics/scribble-37.7327158a44f6e345.svg
+  Cache-Control: public, max-age=31536000, immutable
+/assets/graphics/scribble-38.95e842d2c57c72c5.svg
+  Cache-Control: public, max-age=31536000, immutable
+/assets/graphics/scribble-39.70c50c0c9fd764bd.svg
+  Cache-Control: public, max-age=31536000, immutable
+/assets/graphics/scribble-4.5f635d37855be838.svg
+  Cache-Control: public, max-age=31536000, immutable
+/assets/graphics/scribble-40.790a2c9bc96d11c3.svg
+  Cache-Control: public, max-age=31536000, immutable
+/assets/graphics/scribble-45.0274dd2ddf29ea91.svg
+  Cache-Control: public, max-age=31536000, immutable
+/assets/graphics/scribble-5.75d7735798ca92d5.svg
   Cache-Control: public, max-age=31536000, immutable
 /assets/tapes/tape-1.56e6039d9a73d0e8.png
   Cache-Control: public, max-age=31536000, immutable
@@ -46,4 +88,8 @@
 /assets/tapes/tape-5.ca410c8d9d22b221.png
   Cache-Control: public, max-age=31536000, immutable
 /assets/audio/bgm-stream.ed86b81c9ed23dee.mp3
+  Cache-Control: public, max-age=31536000, immutable
+/archive.5f25f6cce1379c6f.css
+  Cache-Control: public, max-age=31536000, immutable
+/artwork.a22a2a6020268154.css
   Cache-Control: public, max-age=31536000, immutable

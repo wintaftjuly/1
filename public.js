@@ -40,17 +40,90 @@ function showDetail(id) {
  $('#detail-community').textContent = row.community; $('#detail-note').textContent = row.note;
  $('#detail').showModal();
 }
+let archiveMode='list';
+try { if (localStorage.getItem('archiveMode')==='grid') archiveMode='grid'; } catch {}
+function finishedType(node, art) {
+ if(!art) return;
+ const text=el('span','print-text',node.textContent);
+ const print=el('span','print-ink '+art.cls);
+ print.setAttribute('aria-hidden','true');
+ node.replaceChildren(text, print);
+ node.classList.add('printed');
+}
+function createModeSwitch(nav) {
+ const controls=el('div','view-switch');
+ controls.setAttribute('role','group');
+ controls.setAttribute('aria-label','보기 방식');
+ const setMode=mode=>{
+  archiveMode=mode;
+  $('#archive').dataset.mode=mode;
+  for (const b of controls.children) b.setAttribute('aria-pressed',String(mode===b.dataset.view));
+ };
+ for(const [mode,label] of [['grid','사진 보기'],['list','목록 보기']]) {
+  const button=el('button','view-'+mode);
+  button.type='button';button.dataset.view=mode;button.title=label;
+  button.setAttribute('aria-label',label);button.setAttribute('aria-controls','archive');
+  button.onclick=()=>{
+   const current=nav.querySelector('a.active');
+   const section=current && document.getElementById(current.hash.slice(1));
+   const wasScrolled=section && $('#archive').getBoundingClientRect().top < nav.getBoundingClientRect().bottom-2;
+   setMode(mode);
+   if(wasScrolled) section.scrollIntoView({behavior:'instant',block:'start'});
+   try { localStorage.setItem('archiveMode',mode); } catch {}
+  };
+  controls.append(button);
+ }
+ nav.append(controls);setMode(archiveMode);
+}
+function createIndex(group,grid,start) {
+ const list=el('div','character-list');
+ list.setAttribute('role','group');
+ list.setAttribute('aria-label',group[0].year+'년 캐릭터 목록');
+ const cards=[...grid.children],mark=el('div','preview-mark');
+ mark.setAttribute('aria-hidden','true');grid.prepend(mark);
+ function highlight(i){
+  if(list.children[i].classList.contains('is-current'))return;
+  cards.forEach((card,n)=>{
+   card.classList.toggle('is-current',n===i);
+   list.children[n].classList.toggle('is-current',n===i);
+  });
+  const index=(start+i)%PRINT_MARKS.length;
+  mark.dataset.shape=String(index);
+  mark.style.setProperty('--preview-mark','url("'+PRINT_MARKS[index]+'")');
+  mark.style.setProperty('--turn',[-13,-18,11,-7,19,-9,15,-12][index%8]+'deg');
+ }
+ group.forEach((row,i)=>{
+  const button=el('button','character-line');
+  button.type='button';
+  button.setAttribute('aria-haspopup','dialog');
+  button.append(el('span','line-name',row.name),el('span','line-community',row.community));
+  button.onpointerenter=()=>highlight(i);
+  button.onfocus=()=>highlight(i);
+  button.onclick=()=>{highlight(i);showDetail(row.id);};
+  button.onkeydown=e=>{
+   const delta=e.key==='ArrowDown'?1:e.key==='ArrowUp'?-1:0;
+   if(!delta)return;
+   e.preventDefault();list.children[(i+delta+group.length)%group.length].focus();
+  };
+  list.append(button);
+ });
+ highlight(0);
+ return list;
+}
 function render() {
  const archive = $('#archive'), nav = $('#years'); archive.replaceChildren(); nav.replaceChildren();let photoIndex=0;
  const years = [...new Set(records.map(row => row.year))].sort((a,b) => b-a);
-
+ const yearLinks=el('div','year-links'); nav.append(yearLinks);
  years.forEach(year => {
-  const group = records.filter(row => row.year === year), link = el('a','',String(year)); link.href = '#year-' + year; nav.append(link);if(nav.children.length===1)link.classList.add('active');
+  const group = records.filter(row => row.year === year), link = el('a','',String(year)); link.href = '#year-' + year; yearLinks.append(link);
+  finishedType(link,LETTERING.menu[year]);
+  if(yearLinks.children.length===1)link.classList.add('active');
   const section = el('section','year-section'); section.id = 'year-' + year;
   const decoration = el('div','year-decoration');
   decoration.setAttribute('aria-hidden', 'true');
   section.append(decoration);
   const heading = el('div','year-heading'), title = el('div','year-title'); const yearNumber=el('h2','');yearNumber.setAttribute('aria-label',String(year));String(year).split('').forEach(digit=>{const n=el('span','year-digit',digit);n.setAttribute('aria-hidden','true');yearNumber.append(n)});title.append(yearNumber); heading.append(title); section.append(heading);
+  finishedType(yearNumber,LETTERING.year[year]);
   const grid = el('div','grid');grid.setAttribute('role','region');grid.setAttribute('aria-label',year+'년 캐릭터');
   group.forEach((row,index) => {
    const card = el('button','card'); applyCardAngle(card,row.id);applyCardTape(card,row.id); card.setAttribute('aria-label',row.name+' · '+row.community+' · '+year+'년 상세 보기');
@@ -60,12 +133,46 @@ function render() {
    const meta = el('div','card-meta'); meta.append(el('span','card-name',row.name));
    card.append(portrait,meta); card.append(el('div','card-community',row.community)); card.onclick = () => showDetail(row.id); grid.append(card);
   });
-  section.append(grid); const caption = el('div','year-caption'); caption.append(el('span','',''),el('span','',String(year))); section.append(caption); archive.append(section);
+  const mobileYear=el('span','small-year',String(year));
+  mobileYear.setAttribute('aria-hidden','true');finishedType(mobileYear,LETTERING.menu[year]);
+  heading.append(mobileYear);
+  section.append(createIndex(group,grid,photoIndex-group.length),grid);archive.append(section);
  });
+ if(years.length)createModeSwitch(nav);
  if (!years.length) archive.append(el('p','empty','아직 등록된 캐릭터가 없습니다.'));
- observer?.disconnect(); observer = new IntersectionObserver(entries => { if(archive.getBoundingClientRect().top>=nav.getBoundingClientRect().bottom-1){nav.querySelectorAll('a').forEach((link,i)=>link.classList.toggle('active',i===0));return;} for (const entry of entries) if (entry.isIntersecting) nav.querySelectorAll('a').forEach(link => link.classList.toggle('active',link.hash === '#'+entry.target.id)); },{rootMargin:'-10% 0px -60% 0px'});
- document.querySelectorAll('.year-section').forEach(section => observer.observe(section)); applyCopy();schedulePublicFont();prepareScrollImages();
+ observer?.disconnect();
+ const links=[...yearLinks.children],sections=[...archive.querySelectorAll('.year-section')];
+ const follow=()=>{
+  const top=nav.offsetHeight+Math.min(80,innerHeight*.10);
+  let active=0;
+  sections.forEach((section,i)=>{if(section.getBoundingClientRect().top<=top)active=i;});
+  if(scrollY>0 && innerHeight+scrollY>=document.documentElement.scrollHeight-2)active=sections.length-1;
+  links.forEach((link,i)=>{
+   if(i===active){
+    if(!link.classList.contains('active') && yearLinks.scrollWidth>yearLinks.clientWidth)
+     yearLinks.scrollLeft=link.offsetLeft-yearLinks.clientWidth/2+link.offsetWidth/2;
+    link.setAttribute('aria-current','location');
+   }else link.removeAttribute('aria-current');
+   link.classList.toggle('active',i===active);
+  });
+ };
+ let frame=0;
+ const update=()=>{ if(!frame)frame=requestAnimationFrame(()=>{frame=0;follow();}); };
+ window.addEventListener('scroll',update,{passive:true});window.addEventListener('resize',update);
+ observer={disconnect(){window.removeEventListener('scroll',update);window.removeEventListener('resize',update);cancelAnimationFrame(frame);}};
+ applyCopy();schedulePublicFont();prepareScrollImages();update();
 }
+document.querySelectorAll('.book-link').forEach((link,i)=>{
+ const by=link.querySelector('.book-author'),title=link.querySelector('.book-title');
+ if((LETTERING.title[i]?.w||0)+(LETTERING.author[i]?.w||0)<=280){
+  finishedType(title,LETTERING.title[i]);if(by)finishedType(by,LETTERING.author[i]);
+ }
+ const img=link.querySelector('img');
+ if(img){
+  if(img.complete&&!img.naturalWidth)img.remove();
+  else img.addEventListener('error',()=>img.remove(),{once:true});
+ }
+});
 $('#detail [data-close]').onclick = () => $('#detail').close();
 $('#detail').addEventListener('click', event => { if (event.target !== $('#detail')) return; const rect = $('#detail').getBoundingClientRect(); if (event.clientX < rect.left || event.clientX > rect.right || event.clientY < rect.top || event.clientY > rect.bottom) $('#detail').close(); });
 let refreshInFlight, imageRefreshAttempted=false;
