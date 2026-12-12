@@ -174,7 +174,7 @@ header:empty{display:none}
 
 /* A smaller corner icon with a generous touch target. */
 .intro>.archive-home{position:absolute;top:20px;right:4.5%;display:flex;align-items:center;justify-content:center;width:44px;height:44px;padding:8px;margin:0;z-index:2;text-decoration:none}
-.intro>.archive-home img{width:30px;height:30px;filter:grayscale(1) contrast(1.9)}
+.intro>.archive-home img{width:30px;height:30px;filter:url(#book-threshold)}
 @media(max-width:700px){.intro>.archive-home{top:10px;right:5%;padding:8px}.intro>.archive-home img{width:28px;height:28px}}
 
 /* Let the playback controls sit directly on the page. */
@@ -241,6 +241,7 @@ header:empty{display:none}
   border-radius: 0;
   background: none;
   color: var(--ink);
+  text-shadow: none;
   transform: rotate(2deg);
 }
 .intro-art {
@@ -264,6 +265,7 @@ header:empty{display:none}
   left: 3%;
   width: 67%;
   height: auto;
+  filter: url(#ink-threshold);
 }
 .intro-stroke {
   position: absolute;
@@ -284,6 +286,7 @@ header:empty{display:none}
   align-items: flex-end;
   gap: 6px;
 }
+.intro-meta:has(.recent-books) { padding-top: 46px; }
 .intro-meta .archive-identity {
   margin: 0;
   white-space: nowrap;
@@ -293,6 +296,42 @@ header:empty{display:none}
   margin: 0;
   padding: 0;
 }
+.recent-books {
+  width: clamp(175px, 27vw, 238px);
+  margin-bottom: 8px;
+  color: #a51d23;
+  text-align: right;
+}
+.recent-books h2 {
+  margin: 0 0 8px;
+  font-size: 9px;
+  font-weight: 600;
+  line-height: 1.4;
+}
+.recent-books ol {
+  display: grid;
+  gap: 3px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 11px;
+  font-weight: 500;
+  line-height: 1.44;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+.more-books {
+  display: inline-flex;
+  justify-content: flex-end;
+  align-items: center;
+  min-width: 44px;
+  min-height: 24px;
+  color: inherit;
+  font-size: 16px;
+  line-height: 1;
+  letter-spacing: .18em;
+}
+.more-books:is(:hover, :focus-visible) { color: var(--ink); }
 .intro > .archive-home { z-index: 5; }
 
 /* Cards wrap in archive order, with a small offset down from the neighbouring print. */
@@ -348,6 +387,7 @@ header:empty{display:none}
   .intro h1 { font-size: clamp(72px, 23vw, 108px); }
   .intro-art { width: min(100%, 240px); }
   .intro-meta { grid-area: 2 / 1 / auto / -1; gap: 2px; }
+  .intro-meta:has(.recent-books) { padding-top: 0; }
   .year-section { padding-top: 32px; column-gap: 12px; }
   .year-section > .grid { gap: 38px 16px; padding: 28px 6px 10px; }
 }
@@ -383,7 +423,7 @@ header:empty{display:none}
   font-weight: 600;
   letter-spacing: .035em;
 }
-.archive-social, #years a, .card-name, .card-community,
+.archive-social, #years a, .card-name,
 #detail-name, #detail-community, .bgm-player #bgm-time {
   font-weight: 700;
   font-synthesis: weight;
@@ -391,6 +431,7 @@ header:empty{display:none}
 .card-community, #detail-community {
   color: #454545;
 }
+.card-community { font-weight: 500; }
 .card, .card:hover, .card:focus-visible {
   background: #fff;
 }

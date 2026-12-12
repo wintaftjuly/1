@@ -76,7 +76,25 @@ app = `const BUNDLED_TAPES=${encode(tapes)};\n${app}`;
 app = app.replaceAll('</script', '<\\/script');
 const hash = text => `'sha256-${createHash('sha256').update(text).digest('base64')}'`;
 const favicon = `data:image/svg+xml;base64,${Buffer.from(read('favicon.svg')).toString('base64')}`;
-const editorTemplate = read('src/index.html');
+const recentBooks = JSON.parse(read('recent-books.json'));
+if (!Array.isArray(recentBooks) || recentBooks.length > 5 ||
+    recentBooks.some(book => !book || typeof book.title !== 'string' || !book.title.trim() ||
+      typeof book.author !== 'string' || book.title.length > 500 || book.author.length > 500)) {
+ throw Error('recent-books.json must contain up to five book titles and authors.');
+}
+const escapeHtml = text => text.replace(/[&<>]/g, character => ({'&':'&amp;', '<':'&lt;', '>':'&gt;'})[character]);
+const bookRows = recentBooks.map(({title, author}) => {
+ const byline = author ? ' / ' + escapeHtml(author) : '';
+ return '<li>' + escapeHtml(title) + byline + '</li>';
+}).join('');
+const readingList = recentBooks.length ? `
+ <section class="recent-books" aria-labelledby="recent-books-label">
+  <h2 id="recent-books-label">읽고 있는 책</h2>
+  <ol role="list">${bookRows}</ol>
+  <a class="more-books" href="https://wealthy-liquid-b13.notion.site/b41827d9f00f4026ab3b4a19792a67b6?pvs=74"
+    target="_blank" rel="noopener noreferrer" aria-label="노션 책장에서 더 보기"><span aria-hidden="true">···</span></a>
+ </section>` : '';
+const editorTemplate = read('src/index.html').replace('<!-- recent-books -->', () => readingList);
 const publicCopy = {...JSON.parse(read('settings.json')),titleLead:'',titleAccent:'',managerTitle:''};
 let publicTemplate = editorTemplate
  .replace(/(<(?:span|em) data-copy="(?:titleLead|titleAccent)">)[^<]*/g,'$1')

@@ -1,5 +1,5 @@
 /*
-  Content-Security-Policy: default-src 'self'; script-src 'self' 'sha256-ZnWFgg4yz/IlXyiNv1UEZF1Q0Ysy0eRKZeSoTG2FOz8='; style-src 'self' 'sha256-YlChtNE43lQkxfXxtziFYusKIF8QmSyt9J3iaKdnubA='; img-src 'self' data: https:; media-src 'self'; font-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'none'
+  Content-Security-Policy: default-src 'self'; script-src 'self' 'sha256-ZnWFgg4yz/IlXyiNv1UEZF1Q0Ysy0eRKZeSoTG2FOz8='; style-src 'self' 'sha256-mnvdXXY7TkW/LTf0Y0ftuQnrxGq9aEaZITTWOrQabZQ='; img-src 'self' data: https:; media-src 'self'; font-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'none'
   X-Content-Type-Options: nosniff
   Referrer-Policy: no-referrer
   Permissions-Policy: camera=(), microphone=(), geolocation=()
@@ -19,7 +19,7 @@
   Cache-Control: public, max-age=31536000, immutable
 /assets/icons/book-home.ee53c625d161a310.png
   Cache-Control: public, max-age=31536000, immutable
-/assets/icons/horse-home.ababd31eaeba3006.png
+/assets/icons/horse-home.bb2757d6f65315d8.png
   Cache-Control: public, max-age=31536000, immutable
 /assets/graphics/angle.638a5c7ef0ef41e6.svg
   Cache-Control: public, max-age=31536000, immutable
