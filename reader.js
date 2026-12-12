@@ -11,7 +11,26 @@ const stack=[];
 let current,request;
 function tags(cls,values){
  const line=el('span',cls);
- for(const word of values)line.append(shelfReader.label('book-word',word,BOOK_LABELS[word]));
+ const passive=cls==='row-category';
+ const filter=$('#book-category');
+ if(!passive&&values.length){
+  line.setAttribute('role','group');
+  line.setAttribute('aria-label','분류별로 보기');
+ }
+ for(const word of values){
+  if(passive){line.append(el('span','book-word',word));continue;}
+  const button=el('button','book-word');
+  button.type='button';
+  button.append(el('span','segment-face',word));
+  button.setAttribute('aria-pressed',String(filter.value===word));
+  button.onclick=()=>{
+   if(reader.open){current=null;reader.close();}
+   filter.value=filter.value===word?'':word;
+   filter.dispatchEvent(new Event('change'));
+   filter.focus({preventScroll:true});
+  };
+  line.append(button);
+ }
  return line;
 }
 function inline(node,text){
@@ -31,23 +50,22 @@ function write(page){
   const button=el('button','reader-child',sub.title);
   button.type='button';
   button.onclick=()=>{
-   stack.push({title:[...$('#reader-name').childNodes],nodes:[...content.childNodes],pos:content.scrollTop,button});
+   stack.push({title:$('#reader-name').textContent,nodes:[...content.childNodes],pos:content.scrollTop,button});
    $('#reader-name').textContent=sub.title;back.hidden=false;
    content.replaceChildren(write(sub));content.scrollTop=0;content.focus({preventScroll:true});
   };
   article.append(button);
  };
  for(const block of page.body.split(/\n{2,}/)){
-  const s=block.trim();
-  if(!s)continue;
+  const s=block;
+  if(!s.trim())continue;
   const index=s.match(/^\[\[child:(\d+)\]\]$/);
   if(index){child(page.children[Number(index[1])]);continue;}
   if(s==='---'){article.append(el('hr'));continue;}
   const heading=s.match(/^(#{1,3}) (.+)$/);
   if(heading){
    const title=el(heading[1].length===1?'h3':'h4');
-   if(['Review','Transcription'].includes(heading[2]))title.append(tags('section-label',[heading[2]]));
-   else inline(title,heading[2]);
+   inline(title,heading[2]);
    article.append(title);continue;
   }
   if(/^([-*] |\d+\. )/.test(s)&&s.split('\n').every(line=>/^([-*] |\d+\. )/.test(line))){
@@ -60,25 +78,15 @@ function write(page){
   const quote=s.startsWith('> ');
   const p=el(quote?'blockquote':'p');inline(p,quote?s.replace(/^> /gm,''):s);article.append(p);
  }
- if(!article.childElementCount)article.append(el('p','reader-empty','아직 기록이 없어요.'));
  return article;
 }
-function metaPanel({book,meta,link}){
+function metaPanel({book,meta}){
  const box=el('div','reader-meta'),labels=el('div');
  if(book.cover){
-  const img=el('img');img.alt='';img.referrerPolicy='no-referrer';
-  const button=el('button','reader-cover');
-  button.type='button';button.setAttribute('aria-label','표지 크게 보기');
-  button.setAttribute('aria-expanded','false');
-  button.addEventListener('click',()=>{
-   const expanded=box.classList.toggle('expanded');
-   button.setAttribute('aria-expanded',String(expanded));
-   button.setAttribute('aria-label',expanded?'표지 줄이기':'표지 크게 보기');
-   content.scrollTop=0;
-  });
-  largeCover(img,book,()=>button.remove());button.append(img);box.append(button);
+  const img=el('img','reader-cover');img.alt='';img.referrerPolicy='no-referrer';
+  largeCover(img,book,()=>img.remove());box.append(img);
  }
- if(book.author)labels.append(link.querySelector('.shelf-author').cloneNode(true));
+ if(book.author)labels.append(el('p','reader-author',book.author));
  if(meta.categories.length)labels.append(tags('reader-category',meta.categories));
  box.append(labels);return box;
 }
@@ -87,13 +95,13 @@ async function show(row){
  const {book,meta}=row;
  request?.abort();const controller=request=new AbortController();
  stack.length=0;back.hidden=true;
- $('#reader-name').replaceChildren(row.link.querySelector('.shelf-name').cloneNode(true));
- const placeholder=el('p','reader-empty','불러오는 중…');
- placeholder.setAttribute('role','status');
- content.replaceChildren(metaPanel(row),placeholder);
+ $('#reader-name').textContent=book.title;
+ content.replaceChildren(metaPanel(row));
  if(!reader.open)reader.showModal();
  content.scrollTop=0;
- if(!meta.note){placeholder.textContent='아직 기록이 없어요.';return;}
+ if(!meta.note)return;
+ const placeholder=el('p','reader-status','불러오는 중…');
+ placeholder.setAttribute('role','status');content.append(placeholder);
  const timeout=setTimeout(()=>controller.abort(),18000);
  try{
   const response=await fetch('notes/'+meta.note+'.json',{signal:controller.signal});
@@ -108,7 +116,7 @@ async function show(row){
 }
 back.onclick=()=>{
  const parent=stack.pop();if(!parent)return;
- $('#reader-name').replaceChildren(...parent.title);back.hidden=!stack.length;
+ $('#reader-name').textContent=parent.title;back.hidden=!stack.length;
  content.replaceChildren(...parent.nodes);content.scrollTop=parent.pos;
  parent.button.focus({preventScroll:true});
 };

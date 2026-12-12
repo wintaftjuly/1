@@ -7,13 +7,13 @@
  <meta name="robots" content="noindex,nofollow">
  <meta name="theme-color" content="#eae5db">
  <title>최근 읽은 책</title>
- <link rel="icon" href="../favicon.svg">
+ <link rel="icon" type="image/png" href="BOOK_ICON">
  <!-- styles -->
 </head>
 <body>
  <main id="bookshelf" aria-labelledby="shelf-title" data-source="../SHELF_FILE">
   <div class="shelf-top">
-   <h1 id="shelf-title"><span class="print-text">최근 읽은 책</span><span class="print-ink shelf-heading" aria-hidden="true"></span></h1>
+   <h1 id="shelf-title">최근 읽은 책</h1>
    <div class="shelf-tools">
     <label class="book-categories">
      <select id="book-category" aria-label="책 분류"><option value="">전체</option></select>
@@ -25,10 +25,11 @@
    </div>
   </div>
   <div class="shelf-body">
-   <div class="shelf-preview" aria-hidden="true"></div>
+   <div class="shelf-preview"></div>
    <div class="shelf-scroll">
     <p class="shelf-status" role="status">불러오는 중…</p>
     <ol class="shelf-list" role="list"></ol>
+    <small class="font-credit">ⓒ오늘폰트</small>
    </div>
   </div>
  </main>

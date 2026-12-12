@@ -7,8 +7,12 @@ const html=read('dist/books/index.html'),headers=read('dist/_headers');
 assert(!existsSync(new URL('dist-admin/books/',root)));
 assert(!read('dist/index.html').includes('href="/books/'));
 assert(!html.includes('iframe')&&html.includes('noindex'));
+assert(html.includes('ⓒ오늘폰트')&&!html.includes('print-ink')&&!html.includes('artwork.'));
+const icon=html.match(/rel="icon" type="image\/png" href="data:image\/png;base64,([^"]+)"/)[1];
+assert(Buffer.from(icon,'base64').equals(readFileSync(new URL('assets/icons/book-home.png',root))));
 assert(!/notion\.|attachment:|notion-file-block|amazonaws\.com|file:\/\//i.test(read('recent-books.json')));
 for(const item of html.matchAll(/(?:href|src|data-source)="([^"]+)"/g)){
+ if(item[1]==='data:image/png;base64,'+icon)continue;
  const url=new URL(item[1],new URL('dist/books/',root));
  assert(url.href.startsWith(new URL('dist/',root).href)&&existsSync(url),item[1]);
  if(!item[1].startsWith('..')){
@@ -21,6 +25,14 @@ assert(!/iframe|\.notion\.(site|so)|innerHTML|\.reader-external/.test(js));
 assert(!/meta\.page/.test(js)&&js.includes("reader?'button':'a'"));
 const index=JSON.parse(js.match(/^const BOOK_NOTES=(.+);/)[1]);
 const books=JSON.parse(read('recent-books.json'));
+const shelf=html.match(/data-source="\.\.\/(shelf\.[a-f0-9]{24}\.json)"/)[1];
+const data=read('dist/'+shelf);
+assert.equal(shelf,'shelf.'+digest(data)+'.json');
+assert.deepEqual(JSON.parse(data),books.map(({title,author,cover,recommended})=>({title,author,cover,recommended})));
+assert(!/아직 기록이 없어요|표지 크게 보기|표지 줄이기|BOOK_LABELS|const s=block\.trim\(/.test(js));
+const css=read('dist/books/'+html.match(/href="(books\.[\da-f]+\.css)"/)[1]);
+assert(css.includes('OnulGoraesil-ExtraBold.')&&css.includes('OnulSamhwagothic-Regular.'));
+assert(css.includes('white-space:pre-wrap')&&!css.includes('zoom-in'));
 let pages=0,children=0;
 function inspect(page){
  assert(typeof page.body==='string');

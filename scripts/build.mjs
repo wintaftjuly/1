@@ -106,6 +106,10 @@ const shelf=assembleShelf(shelfRows,prints,(file,bytes)=>shelfAssets.set(file,by
 const shelfData=encode(shelf);
 const shelfFile='shelf.'+digest(shelfData)+'.json';
 shelfAssets.set(shelfFile,shelfData);
+// The standalone shelf uses live text, so it does not need the archive's printed labels.
+const textShelf=encode(shelf.map(({title,author,cover,recommended})=>({title,author,cover,recommended})));
+const textFile='shelf.'+digest(textShelf)+'.json';
+shelfAssets.set(textFile,textShelf);
 const recentBooks=topBooks(shelf);
 const bookRows = recentBooks.map(bookRow).join('');
 const lettering = JSON.parse(read('assets/print/years.json'));
@@ -203,7 +207,7 @@ function outputDirectory(name, bundle) {
  writeFileSync(resolve(output, 'index.html'), bundle.html); writeFileSync(resolve(output, '_headers'), bundle.headers);
  for(const file of bundle.sheets)writeFileSync(resolve(output,file),generated.get(file));
  for(const [file,bytes] of shelfAssets){
-  if(name==='dist-admin'&&file===shelfFile)continue;
+  if(name==='dist-admin'&&(file===shelfFile||file===textFile))continue;
   mkdirSync(resolve(output,file,'..'),{recursive:true});
   writeFileSync(resolve(output,file),bytes);
  }
@@ -219,21 +223,18 @@ function outputDirectory(name, bundle) {
 }
 css=css.replace(/\/\*[\s\S]*?\*\//g,'').replace(/[\r\n\t]+/g,'').replace(/ {2,}/g,' ');
 const publicCss=css.replace(/@font-face\{font-family:'ArchiveText'[^}]*\}/g,face=>`@media not all and (pointer:coarse){${face}}`);
+const booksDisplay=assetUrl('assets/fonts/OnulGoraesil-ExtraBold.woff2');
 const publicBundle = compile(publicTemplate, reader,publicCss), editorBundle = compile(editorTemplate, app);
 // This preview is separate from both the character archive and the editor.
 const bookAssets=new Map();
 const notes=readingIndex(shelfRows,read,(file,bytes)=>bookAssets.set(file,bytes));
-const labels=Object.fromEntries([...new Set(['전체','Transcription','Review',...notes.flatMap(n=>n.categories)])].map(name=>{
- const lines=prints[digest('category:'+name)];
- if(!lines?.length)throw Error('Missing reading label');
- return [name,lines];
-}));
-const js='const BOOK_NOTES='+encode(notes)+';\nconst BOOK_LABELS='+encode(labels)+';\n'+read('shelf.js')+'\n'+read('reader.js');
+const js='const BOOK_NOTES='+encode(notes)+';\n'+read('shelf.js')+'\n'+read('reader.js');
 const scriptFile='reader.'+digest(js)+'.js';
-const pageCSS=read('books.css')+'\n@media(pointer:coarse){@font-face{font-family:"ArchiveText";src:url("../'+externalAssets.get(fontFile)+'") format("woff2");font-weight:400;font-display:swap}}';
+const pageCSS=read('books.css').replace('BOOKS_DISPLAY_FONT','../'+booksDisplay)+'\n@media(pointer:coarse){@font-face{font-family:"ArchiveText";src:url("../'+externalAssets.get(fontFile)+'") format("woff2");font-weight:400;font-display:swap}}';
 const styleFile='books.'+digest(pageCSS)+'.css';
-const links=[...publicBundle.sheets.map(x=>'../'+x),styleFile].map(x=>'<link rel="stylesheet" href="'+x+'">').join('\n ');
-const page=read('src/books.html').replace('<!-- styles -->',()=>links).replace('SHELF_FILE',shelfFile).replace('READER_SCRIPT',scriptFile);
+const links=['../'+publicBundle.sheets[0],styleFile].map(x=>'<link rel="stylesheet" href="'+x+'">').join('\n ');
+const bookIcon='data:image/png;base64,'+readFileSync(resolve(root,'assets/icons/book-home.png')).toString('base64');
+const page=read('src/books.html').replace('<!-- styles -->',()=>links).replace('BOOK_ICON',bookIcon).replace('SHELF_FILE',textFile).replace('READER_SCRIPT',scriptFile);
 bookAssets.set(scriptFile,js);
 bookAssets.set(styleFile,pageCSS);
 publicBundle.headers+='/books/\n  Cache-Control: no-cache\n/books/index.html\n  Cache-Control: no-cache\n';

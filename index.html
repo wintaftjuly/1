@@ -68,6 +68,7 @@ function setupShelf(reader){
  let rows=[],current=null,pending=false;
  const normalize=s=>s.normalize('NFC').toLowerCase().replace(/\s+/g,'');
  function label(name,text,lines){
+  if(reader)return el('span',name,text);
   const field=el('span',name);
   field.append(el('span','print-text',text));
   for(const [width,png] of lines){
@@ -80,7 +81,6 @@ function setupShelf(reader){
   }
   return field;
  }
- if(reader)reader.label=label;
  let raf=0;
  function follow(){
   if(!reader||narrow.matches||!current||raf)return;
@@ -189,12 +189,7 @@ function setupShelf(reader){
  if(reader){
   const categories=[...new Set(reader.notes.flatMap(note=>note.categories))].sort((a,b)=>a.localeCompare(b,'ko'));
   for(const value of categories)category.add(new Option(value,value));
-  const caption=el('span','selected-category');
-  caption.setAttribute('aria-hidden','true');
-  category.before(caption);
-  const updateCaption=()=>caption.replaceChildren(reader.tags('category-value',[category.value||'전체']));
-  updateCaption();
-  category.onchange=()=>{updateCaption();filter();};
+  category.onchange=()=>{select(null);filter();};
   load();
  }else{
   open.onclick=()=>{
