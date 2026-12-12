@@ -193,35 +193,145 @@ header:empty{display:none}
 @media(pointer:coarse){.bgm-player button{width:44px;height:44px}.bgm-player #bgm-time{height:44px}.bgm-player svg{width:11px;height:11px}}
 @media(prefers-reduced-motion:reduce){#detail[open]{animation:none}.card,.archive-home,.bgm-player button,#years a::after{transition:none}}
 
-/* A typographic cover: no character photos above the archive. */
-.intro{display:block;position:relative;height:420px;min-height:420px;padding:0;overflow:hidden;border-bottom:0;isolation:isolate}
-.intro-brand{position:absolute;left:4.5%;top:22px;z-index:1;width:48%}
-.intro h1{display:block;margin:0;font-size:190px;line-height:.78;letter-spacing:-.1em}
-.intro h1 [data-copy=titleLead]{display:block;margin:0;padding:0;transform:rotate(-3deg);color:var(--oxide)}
-.intro h1 [data-copy=titleAccent]{display:block;width:max-content;margin:.12em 0 0 .12em;padding:0;border-radius:0;background:none;color:var(--ink);transform:rotate(2deg)}
-.intro-angle{position:absolute;left:auto;right:11%;top:13%;width:34%;height:64%;z-index:0;pointer-events:none;background:var(--oxide);mask:url('assets/graphics/angle.svg') center/100% 100% no-repeat;transform:rotate(-9deg)}
-.intro-cross{position:absolute;left:auto;right:12%;top:18%;width:clamp(65px,10vw,125px);height:auto;z-index:3;pointer-events:none;transform:rotate(-12deg)}
-.intro-stroke{position:absolute;left:47%;bottom:18%;width:24%;height:70px;z-index:0;pointer-events:none;background:var(--ink);mask:url('assets/graphics/stroke.svg') center/100% 100% no-repeat;transform:rotate(-8deg)}
-.intro-tools{position:absolute;left:4.5%;right:4.5%;bottom:22px;display:flex;align-items:center;justify-content:space-between;gap:22px;z-index:4}
-.intro-tools .archive-identity{margin:0}.intro-tools .intro-bottom{margin:0;padding:0;width:auto}.intro>.archive-home{z-index:5}
+/* The title, byline and grouped artwork share a two-column cover. */
+.intro {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  grid-template-rows: 1fr auto;
+  align-items: center;
+  gap: 16px clamp(12px, 5vw, 72px);
+  height: auto;
+  min-height: 0;
+  padding: clamp(32px, 4vw, 64px) 6% 28px;
+  overflow: hidden;
+  border-bottom: 0;
+  isolation: isolate;
+}
+.intro-brand {
+  grid-area: 1 / 1 / 3;
+  position: relative;
+  z-index: 1;
+  min-width: 0;
+}
+.intro h1 {
+  display: block;
+  margin: 0;
+  font-size: clamp(140px, 16vw, 215px);
+  line-height: .78;
+  letter-spacing: -.1em;
+}
+.intro h1 [data-copy=titleLead] {
+  display: block;
+  margin: 0;
+  padding: 0;
+  transform: rotate(-3deg);
+  color: var(--oxide);
+}
+.intro h1 [data-copy=titleAccent] {
+  display: block;
+  width: max-content;
+  margin: .12em 0 0 .12em;
+  padding: 0;
+  border-radius: 0;
+  background: none;
+  color: var(--ink);
+  transform: rotate(2deg);
+}
+.intro-brand .archive-identity { margin: 18px 0 0 2px; }
+.intro-art {
+  position: relative;
+  grid-area: 1 / 2;
+  justify-self: center;
+  width: min(100%, 390px);
+  aspect-ratio: 1.32;
+  pointer-events: none;
+}
+.intro-angle {
+  position: absolute;
+  inset: 3% 12% 8% 12%;
+  background: var(--oxide);
+  mask: url('assets/graphics/angle.svg') center / contain no-repeat;
+  transform: rotate(-9deg);
+}
+.intro-cross {
+  position: absolute;
+  top: 9%;
+  right: 10%;
+  width: 37%;
+  height: auto;
+  transform: rotate(-12deg);
+}
+.intro-stroke {
+  position: absolute;
+  left: 13%;
+  bottom: 8%;
+  width: 47%;
+  height: 28%;
+  background: var(--ink);
+  mask: url('assets/graphics/stroke.svg') center / contain no-repeat;
+  transform: rotate(-8deg);
+}
+.intro > .intro-bottom {
+  grid-area: 2 / 2;
+  position: relative;
+  z-index: 2;
+  justify-self: end;
+  width: auto;
+  margin: 0;
+  padding: 0;
+}
+.intro > .archive-home { z-index: 5; }
 
-/* Each year becomes a horizontal pinboard, with varied print sizes and placement. */
-.year-section{position:relative;isolation:isolate;min-height:0;padding-top:48px;padding-bottom:44px;overflow:clip}
-.year-heading{z-index:2;top:84px}
+/* Cards wrap in archive order, with a small offset down from the neighbouring print. */
+.year-section {
+  position: relative;
+  isolation: isolate;
+  min-height: 0;
+  padding-top: 44px;
+  overflow: clip;
+}
+.year-heading { z-index: 2; top: 84px; }
+.year-section > .grid {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  align-items: start;
+  gap: 52px clamp(20px, 2.5vw, 38px);
+  width: 100%;
+  min-width: 0;
+  padding: 34px 9px 14px;
+  margin: 0;
+}
+.year-section > .grid > .card { width: 100%; margin-top: 0; }
+.year-section > .grid > .card:nth-child(3n + 2) { margin-top: 24px; }
 
-.year-section>.grid{position:relative;z-index:1;display:flex;align-items:flex-start;gap:27px;min-width:0;overflow-x:auto;overflow-y:hidden;overscroll-behavior-x:contain;padding:38px 16px 34px;scroll-snap-type:x proximity;scroll-padding-inline:16px;scrollbar-width:thin;scrollbar-color:#55514b #d9d4cb;outline-offset:4px}
-.year-section>.grid::-webkit-scrollbar{height:5px}.year-section>.grid::-webkit-scrollbar-thumb{background:#55514b}.year-section>.grid::-webkit-scrollbar-track{background:#d9d4cb}
-.year-section>.grid>.card,.year-section>.grid>.card:first-child,.year-section>.grid>.card:nth-child(2){flex:0 0 250px;grid-column:auto;margin-top:0;scroll-snap-align:start}
-.year-section>.grid>.card:nth-child(4n+2){flex-basis:280px;margin-top:76px}
-.year-section>.grid>.card:nth-child(4n+3){flex-basis:235px;margin-top:26px}
-.year-section>.grid>.card:nth-child(4n){flex-basis:260px;margin-top:96px}
-
-
-
-
-@media(max-width:900px){.intro h1{font-size:clamp(165px,26vw,230px)}.year-section>.grid{gap:23px}.year-section>.grid>.card,.year-section>.grid>.card:first-child{flex-basis:230px}.year-section>.grid>.card:nth-child(4n+2){flex-basis:255px;margin-top:64px}.year-section>.grid>.card:nth-child(4n+3){flex-basis:220px;margin-top:22px}.year-section>.grid>.card:nth-child(4n){flex-basis:240px;margin-top:82px}}
-@media(max-width:700px){.intro{height:455px;min-height:455px}.intro-brand{top:21px}.intro h1{font-size:clamp(125px,35vw,165px)}.intro-angle{top:30%;height:41%}.intro-cross{left:48%;top:28px;width:44px}.intro-stroke{bottom:24%;width:23%;height:46px}.intro-tools{bottom:17px;gap:13px}.year-section{padding-top:30px;padding-bottom:30px;column-gap:12px}.year-section>.grid{gap:20px;padding:32px 12px 27px;scroll-padding-inline:12px}.year-section>.grid>.card,.year-section>.grid>.card:first-child{flex-basis:188px}.year-section>.grid>.card:nth-child(4n+2){flex-basis:208px;margin-top:48px}.year-section>.grid>.card:nth-child(4n+3){flex-basis:182px;margin-top:16px}.year-section>.grid>.card:nth-child(4n){flex-basis:198px;margin-top:68px}}
-@media(prefers-reduced-motion:reduce){}
+@media (min-width: 1220px) {
+  .year-section > .grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .year-section > .grid > .card:nth-child(3n + 2) { margin-top: 0; }
+  .year-section > .grid > .card:nth-child(even) { margin-top: 24px; }
+}
+@media (max-width: 900px) {
+  .year-section > .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .year-section > .grid > .card:nth-child(3n + 2) { margin-top: 0; }
+  .year-section > .grid > .card:nth-child(even) { margin-top: 20px; }
+}
+@media (max-width: 700px) {
+  .intro { gap: 18px 8px; padding: 32px 5% 22px; }
+  .intro-brand { grid-row: 1; }
+  .intro h1 { font-size: clamp(95px, 31vw, 145px); }
+  .intro h1 [data-copy=titleAccent] { margin-left: 0; }
+  .intro-brand .archive-identity { margin-top: 16px; }
+  .intro-art { width: min(100%, 240px); }
+  .intro > .intro-bottom { grid-column: 1 / -1; }
+  .year-section { padding-top: 32px; column-gap: 12px; }
+  .year-section > .grid { gap: 42px 16px; padding: 28px 6px 10px; }
+}
+@media (max-width: 430px) {
+  .year-section > .grid { grid-template-columns: minmax(0, 1fr); }
+  .year-section > .grid > .card:nth-child(even) { margin-top: 0; }
+}
 
 /* Main Gothic face and the restored display lettering. */
 @font-face{font-family:'ArchiveText';font-style:normal;font-weight:400;font-display:swap;src:url('assets/fonts/OnulSamhwagothic-Regular.woff2') format('woff2')}
@@ -230,11 +340,6 @@ header:empty{display:none}
 *,*::before,*::after{font-family:'ArchiveText',sans-serif!important}
 .intro h1 [data-copy=titleLead],.intro h1 [data-copy=titleAccent]{font-family:'ArchiveLogo',serif!important;font-weight:900}
 .year-title h2,.year-title h2 .year-digit{font-family:'ArchiveDisplay',sans-serif!important;font-weight:700}
-
-/* Compact photo-free cover on smaller screens. */
-@media(max-width:900px){.intro{height:375px;min-height:375px}.intro h1{font-size:175px}.intro-angle{right:8%;top:16%;width:36%;height:58%}.intro-cross{right:9%;top:23%;width:74px}.intro-stroke{left:48%;bottom:22%;height:57px}}
-@media(max-width:700px){.intro{height:355px;min-height:355px}.intro-brand{left:5%;top:24px;width:54%}.intro h1{font-size:clamp(125px,30vw,145px)}.intro h1 [data-copy=titleAccent]{margin-left:0}.intro-angle{left:auto;right:9%;top:20%;width:34%;height:51%}.intro-cross{left:auto;right:11%;top:23%;width:54px}.intro-stroke{left:45%;bottom:24%;width:29%;height:43px}.intro-tools{left:5%;right:5%;bottom:20px;gap:13px;flex-wrap:wrap}.intro-tools .intro-bottom{margin-left:auto}}
-
 
 @font-face {
   font-family: 'Transcity';
@@ -248,7 +353,7 @@ header:empty{display:none}
   font-weight: 400;
   font-synthesis: none;
 }
-.intro-tools .archive-identity .archive-social {
+.intro-brand .archive-identity .archive-social {
   font-size: 17px;
   font-weight: 700;
 }
@@ -292,7 +397,7 @@ header:empty{display:none}
 .year-section:nth-child(6n+1)::before {
   --year-mark: url('assets/graphics/triangle.svg');
   left: -5%;
-  bottom: -5%;
+  bottom: -34px;
   transform: rotate(-13deg);
 }
 .year-section:nth-child(6n+2)::before {
@@ -329,7 +434,7 @@ header:empty{display:none}
   transform: rotate(-21deg);
 }
 @media (max-width: 700px) {
-  .intro-tools .archive-identity .archive-social { font-size: 15px; }
+  .intro-brand .archive-identity .archive-social { font-size: 15px; }
   .year-section { padding-bottom: 72px; }
   .year-section::before { height: clamp(275px, 79vw, 410px); }
   .year-section:nth-child(6n+1)::before { left: -133px; bottom: -24px; }

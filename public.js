@@ -46,7 +46,7 @@ function render() {
   const group = records.filter(row => row.year === year), link = el('a','',String(year)); link.href = '#year-' + year; nav.append(link);if(nav.children.length===1)link.classList.add('active');
   const section = el('section','year-section'); section.id = 'year-' + year;
   const heading = el('div','year-heading'), title = el('div','year-title'); const yearNumber=el('h2','');yearNumber.setAttribute('aria-label',String(year));String(year).split('').forEach(digit=>{const n=el('span','year-digit',digit);n.setAttribute('aria-hidden','true');yearNumber.append(n)});title.append(yearNumber); heading.append(title); section.append(heading);
-  const grid = el('div','grid');grid.tabIndex=0;grid.setAttribute('role','region');grid.setAttribute('aria-label',year+'년 캐릭터');
+  const grid = el('div','grid');grid.setAttribute('role','region');grid.setAttribute('aria-label',year+'년 캐릭터');
   group.forEach((row,index) => {
    const card = el('button','card'); applyCardAngle(card,row.id);applyCardTape(card,row.id); card.setAttribute('aria-label',row.name+' · '+row.community+' · '+year+'년 상세 보기');
    const portrait = el('div','portrait');
