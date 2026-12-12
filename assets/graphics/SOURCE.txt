@@ -2,3 +2,5 @@ User-authorized free SVG sources from the supplied scribbles-free-svg Drive fold
 Scribble-13.svg: https://drive.google.com/file/d/1u7SIr-iCRAanF3etN6ePE3aG2hzC5eKW/view
 Scribble-7.svg: https://drive.google.com/file/d/1C-3_cP6x4hiHaIAQWVBio4Py9MFdM72J/view
 Scribble-47.svg: https://drive.google.com/file/d/16Qa4UXaSYCpM7Wvfo5CwsmPpwhoXkuAi/view
+Scribble-50.svg: https://drive.google.com/file/d/1EUrf0WUDrr4ShqZjzVydVRKrybGVoKNb/view
+Scribble-42.svg: https://drive.google.com/file/d/1Vfjz2PtR9WJQXK1USJI_Cgqk9O_PqmX9/view

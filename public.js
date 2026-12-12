@@ -38,21 +38,21 @@ function showDetail(id) {
  $('#detail-community').textContent = row.community; $('#detail-note').textContent = row.note;
  $('#detail').showModal();
 }
-function render() {renderHero([...records].sort((a,b)=>b.year-a.year)[0]);
+function render() {
  const archive = $('#archive'), nav = $('#years'); archive.replaceChildren(); nav.replaceChildren();let photoIndex=0;
  const years = [...new Set(records.map(row => row.year))].sort((a,b) => b-a);
 
  years.forEach(year => {
   const group = records.filter(row => row.year === year), link = el('a','',String(year)); link.href = '#year-' + year; nav.append(link);if(nav.children.length===1)link.classList.add('active');
   const section = el('section','year-section'); section.id = 'year-' + year;
-  const heading = el('div','year-heading'), title = el('div','year-title'); const yearNumber=el('h2','');yearNumber.setAttribute('aria-label',String(year));String(year).split('').forEach(digit=>{const n=el('span','year-digit',digit);n.setAttribute('aria-hidden','true');yearNumber.append(n)});title.append(yearNumber); heading.append(title); section.append(heading);
-  const grid = el('div','grid');
+  const heading = el('div','year-heading'), title = el('div','year-title'); const yearNumber=el('h2','');yearNumber.setAttribute('aria-label',String(year));String(year).split('').forEach(digit=>{const n=el('span','year-digit',digit);n.setAttribute('aria-hidden','true');yearNumber.append(n)});title.append(yearNumber); heading.append(title,el('span','year-guide','가로로 넘겨보기')); section.append(heading);
+  const grid = el('div','grid');grid.tabIndex=0;grid.setAttribute('role','region');grid.setAttribute('aria-label',year+'년 캐릭터, 가로로 넘겨보기');
   group.forEach((row,index) => {
    const card = el('button','card'); applyCardAngle(card,row.id);applyCardTape(card,row.id); card.setAttribute('aria-label',row.name+' · '+row.community+' · '+year+'년 상세 보기');
    const portrait = el('div','portrait');
    const image = el('img');image.loading=photoIndex<4?'eager':'lazy';image.fetchPriority=photoIndex<4?'high':'auto';image.decoding='async';photoIndex++;image.src = BUNDLED_PORTRAITS[row.image] || row.image; image.alt = row.name+'의 초상';
    if(row.thumbnailImage){const picture=el('picture'),source=el('source');source.media='(max-width: 600px)';source.srcset=row.thumbnailImage;picture.append(source,image);portrait.append(picture);}else portrait.append(image);
-   const meta = el('div','card-meta'); meta.append(el('span','card-name',row.name),el('span','card-num',String(index+1).padStart(2,'0')));
+   const meta = el('div','card-meta'); meta.append(el('span','card-name',row.name));
    card.append(portrait,meta); card.append(el('div','card-community',row.community)); card.onclick = () => showDetail(row.id); grid.append(card);
   });
   section.append(grid); const caption = el('div','year-caption'); caption.append(el('span','',''),el('span','',String(year))); section.append(caption); archive.append(section);
@@ -92,5 +92,3 @@ try{
  const state=JSON.parse(embedded.textContent),nextRecords=validateRecords(state.archive),nextCopy=validateCopy(state.settings);
  records=nextRecords;siteCopy=nextCopy;render();document.documentElement.classList.remove('archive-loading','copy-pending');
 }catch{refreshPublishedData();}
-
-function renderHero(row){const feature=$('#intro-feature'),button=$('#hero-portrait');if(!feature||!button)return;feature.hidden=!row;if(!row)return;const img=$('#hero-image');img.src=BUNDLED_PORTRAITS[row.image]||row.image;img.alt=row.name+'의 초상';$('#hero-name').textContent=row.name;$('#hero-community').textContent=row.community;button.setAttribute('aria-label',row.name+' 상세 보기');button.onclick=()=>showDetail(row.id);}

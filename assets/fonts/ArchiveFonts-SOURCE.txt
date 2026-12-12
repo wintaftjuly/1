@@ -20,3 +20,13 @@ OnulSamhwagothic-Regular.otf source SHA-256: 7a0624f77917f820d239a46975a61c41d7d
 Danjo Bold by Park Jun-young. Webfont from https://cdn.jsdelivr.net/gh/projectnoonnu/noonfonts_2307-1@1.1/Danjo-bold-Regular.woff2
 Distribution and license text: https://noonnu.cc/font_page/1173
 The distributor permits personal and commercial use and web embedding. Font copyright remains with its creator.
+
+Active pool, revised per user instruction: all text uses the following two supplied Drive fonts. Original outlines preserved in WOFF2 conversion. The existing 是.否 title logo alone retains its previously approved face, explicitly confirmed by the user. Other archived faces are no longer emitted or referenced.
+OnulDongdaemun-Regular: https://drive.google.com/file/d/1vyD3hXBQIlzPQrFyvqAy5kfCxjKBxrGu/view
+Original SHA-256 f3797da68613b38120048db4fd764026136fc3aa99d59c99230efc03cc0fa954
+OnulDongdaemun-Black: https://drive.google.com/file/d/1BE2iq1yIgdSof-f21aQykA_cxu_VX7iT/view
+Original SHA-256 ab8d2faf202e8bbf7a9cc6073632aeb378a7c6170fe1d21fe9152d272fafa57f
+
+Readability revision: ArchiveText now uses OnulIlmaek-Minburi-Regular from the supplied folder. Dongdaemun Black remains the year display face. Names and descriptions use the sans-serif text face.
+Source: https://drive.google.com/file/d/1qhnpLFzL46MWw_t9Bqb9c5_HYD_jinlT/view
+Original SHA-256 478fa74f596e68a6974a378f31fd66efa3f9ec76afe137dae1150364f0a5edaa
