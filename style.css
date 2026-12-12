@@ -111,14 +111,13 @@ footer{gap:16px}
 footer .footer-credit{display:block!important;font-family:'OnulSamhwagothic-Regular','Pretendard',sans-serif!important;font-size:12px!important;font-weight:400;font-style:normal;line-height:1.5;letter-spacing:0;text-transform:none}
 @media(max-width:700px){footer .footer-credit{font-size:11px!important}}
 
-/* Give the requested two-line quote its own reading space below the music controls. */
-.intro{grid-template-columns:minmax(0,1fr) minmax(0,460px)}.intro-bottom{width:100%;min-width:0;gap:16px;align-self:center}
-.archive-quote{width:100%;margin:0;padding:16px 0 0;border-top:1px solid #e8e5d766;color:var(--cream);text-align:left;letter-spacing:0}
-.intro-bottom .archive-quote p{margin:0;font-size:14px;line-height:1.85;letter-spacing:0;overflow-wrap:anywhere}.archive-quote cite{display:block;margin-top:10px;font-size:12px;font-style:normal;line-height:1.6}
-@media(max-width:1100px){.intro{grid-template-columns:minmax(0,1fr)}.intro-bottom{width:min(100%,460px);justify-self:end}}
-@media(max-width:700px){.intro{gap:26px}.intro-bottom{width:100%;gap:12px}.intro-bottom .archive-quote p{width:auto;font-size:14px;line-height:1.8}.archive-quote{padding-top:13px}.archive-quote cite{font-size:12px}}
-
 /* Fine print grain across the page; no paper shapes or aged textures. */
 body::before{content:'';position:fixed;inset:0;z-index:60;pointer-events:none;background-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22180%22%20height%3D%22180%22%20viewBox%3D%220%200%20180%20180%22%3E%3Cfilter%20id%3D%22grain%22%3E%3CfeTurbulence%20type%3D%22fractalNoise%22%20baseFrequency%3D%22.88%22%20numOctaves%3D%223%22%20stitchTiles%3D%22stitch%22%2F%3E%3CfeColorMatrix%20type%3D%22saturate%22%20values%3D%220%22%2F%3E%3C%2Ffilter%3E%3Cpath%20fill%3D%22%23808080%22%20filter%3D%22url(%23grain)%22%20d%3D%22M0%200h180v180H0z%22%2F%3E%3C%2Fsvg%3E");background-size:180px 180px;mix-blend-mode:soft-light;opacity:.13}
 .intro h1 [data-copy=titleAccent]{background:var(--oxide);color:var(--cream)}
 @media(max-width:700px){#years{justify-content:flex-start}}
+
+/* A direct identity link, a quiet Homepage link, and compact music controls. */
+.intro{grid-template-columns:minmax(0,1fr) auto;gap:24px 36px}.intro-bottom{width:auto;align-self:end;justify-self:end}
+.archive-identity{margin-top:26px;gap:0}.archive-identity .archive-social{font-size:22px;line-height:1.5;letter-spacing:.01em;text-transform:none}
+.archive-postype{margin-top:9px;font-size:14px;line-height:1.6;letter-spacing:.02em;text-transform:none}
+@media(max-width:700px){.intro{grid-template-columns:minmax(0,1fr);gap:22px}.archive-identity{margin-top:21px}.archive-identity .archive-social{font-size:19px}.archive-postype{font-size:14px}.intro-bottom{justify-self:end}}
