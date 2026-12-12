@@ -384,7 +384,16 @@ header:empty{display:none}
 .year-section {
   padding-bottom: 82px;
 }
-.year-section::before {
+/* Begin the ink at the card column so it cannot cross the year rail. */
+.year-section > .year-decoration {
+  position: absolute;
+  grid-column-start: 2;
+  inset: 0;
+  z-index: 0;
+  overflow: clip;
+  pointer-events: none;
+}
+.year-decoration::before {
   content: '';
   position: absolute;
   z-index: 0;
@@ -394,40 +403,40 @@ header:empty{display:none}
   background: var(--oxide);
   mask: var(--year-mark) center / contain no-repeat;
 }
-.year-section:nth-child(6n+1)::before {
+.year-section:nth-child(6n+1) > .year-decoration::before {
   --year-mark: url('assets/graphics/triangle.svg');
-  left: -5%;
+  left: 0;
   bottom: -34px;
   transform: rotate(-13deg);
 }
-.year-section:nth-child(6n+2)::before {
+.year-section:nth-child(6n+2) > .year-decoration::before {
   --year-mark: url('assets/graphics/marks.svg');
   right: -5%;
   top: -17%;
   transform: rotate(-37deg);
   background: var(--ink);
 }
-.year-section:nth-child(6n+3)::before {
+.year-section:nth-child(6n+3) > .year-decoration::before {
   --year-mark: url('assets/graphics/cross.svg');
   right: -8%;
   bottom: -16%;
   transform: rotate(17deg);
 }
-.year-section:nth-child(6n+4)::before {
+.year-section:nth-child(6n+4) > .year-decoration::before {
   --year-mark: url('assets/graphics/wave.svg');
   bottom: -1%;
   right: -5%;
   width: clamp(400px, 69vw, 950px);
   transform: rotate(-19deg);
 }
-.year-section:nth-child(6n+5)::before {
+.year-section:nth-child(6n+5) > .year-decoration::before {
   --year-mark: url('assets/graphics/stroke.svg');
-  left: -11%;
-  bottom: -7%;
+  left: 0;
+  bottom: -66px;
   transform: rotate(18deg);
   background: var(--ink);
 }
-.year-section:nth-child(6n+6)::before {
+.year-section:nth-child(6n+6) > .year-decoration::before {
   --year-mark: url('assets/graphics/loop.svg');
   right: -1%;
   top: -8%;
@@ -436,11 +445,11 @@ header:empty{display:none}
 @media (max-width: 700px) {
   .intro-brand .archive-identity .archive-social { font-size: 15px; }
   .year-section { padding-bottom: 72px; }
-  .year-section::before { height: clamp(275px, 79vw, 410px); }
-  .year-section:nth-child(6n+1)::before { left: -133px; bottom: -24px; }
-  .year-section:nth-child(6n+2)::before { right: -87px; top: -94px; }
-  .year-section:nth-child(6n+3)::before { right: -110px; bottom: -26px; }
-  .year-section:nth-child(6n+4)::before { right: -109px; bottom: -1px; }
-  .year-section:nth-child(6n+5)::before { left: -126px; bottom: -12px; }
-  .year-section:nth-child(6n+6)::before { right: -56px; top: -75px; }
+  .year-decoration::before { height: clamp(275px, 79vw, 410px); }
+  .year-section:nth-child(6n+1) > .year-decoration::before { left: -54px; bottom: -24px; }
+  .year-section:nth-child(6n+2) > .year-decoration::before { right: -87px; top: -94px; }
+  .year-section:nth-child(6n+3) > .year-decoration::before { right: -110px; bottom: -26px; }
+  .year-section:nth-child(6n+4) > .year-decoration::before { right: -109px; bottom: -1px; }
+  .year-section:nth-child(6n+5) > .year-decoration::before { left: -66px; bottom: -44px; }
+  .year-section:nth-child(6n+6) > .year-decoration::before { right: -56px; top: -75px; }
 }

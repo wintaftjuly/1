@@ -45,6 +45,9 @@ function render() {
  years.forEach(year => {
   const group = records.filter(row => row.year === year), link = el('a','',String(year)); link.href = '#year-' + year; nav.append(link);if(nav.children.length===1)link.classList.add('active');
   const section = el('section','year-section'); section.id = 'year-' + year;
+  const decoration = el('div','year-decoration');
+  decoration.setAttribute('aria-hidden', 'true');
+  section.append(decoration);
   const heading = el('div','year-heading'), title = el('div','year-title'); const yearNumber=el('h2','');yearNumber.setAttribute('aria-label',String(year));String(year).split('').forEach(digit=>{const n=el('span','year-digit',digit);n.setAttribute('aria-hidden','true');yearNumber.append(n)});title.append(yearNumber); heading.append(title); section.append(heading);
   const grid = el('div','grid');grid.setAttribute('role','region');grid.setAttribute('aria-label',year+'년 캐릭터');
   group.forEach((row,index) => {
