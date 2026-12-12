@@ -117,3 +117,18 @@ footer .footer-credit{display:block!important;font-family:'OnulSamhwagothic-Regu
 .intro-bottom .archive-quote p{margin:0;font-size:14px;line-height:1.85;letter-spacing:0;overflow-wrap:anywhere}.archive-quote cite{display:block;margin-top:10px;font-size:12px;font-style:normal;line-height:1.6}
 @media(max-width:1100px){.intro{grid-template-columns:minmax(0,1fr)}.intro-bottom{width:min(100%,460px);justify-self:end}}
 @media(max-width:700px){.intro{gap:26px}.intro-bottom{width:100%;gap:12px}.intro-bottom .archive-quote p{width:auto;font-size:14px;line-height:1.8}.archive-quote{padding-top:13px}.archive-quote cite{font-size:12px}}
+
+/* User-supplied scanned paper: quiet stock grain, torn cards and a pasted lyric note. */
+body::before{content:'';position:fixed;inset:0;z-index:60;pointer-events:none;background:url('assets/textures/paper-grain.webp') repeat;background-size:420px 420px;mix-blend-mode:soft-light;opacity:.23}
+.archive-spine::before{content:'';position:absolute;inset:0;pointer-events:none;background:url('assets/textures/paper-strip.webp') center/100% 100% no-repeat;mix-blend-mode:soft-light;opacity:.12}
+.intro{padding-top:42px;padding-bottom:46px;gap:24px 42px}.intro h1 [data-copy=titleLead],.year-title h2{text-shadow:0 .35px .45px currentColor}.intro h1 [data-copy=titleAccent]{background-color:transparent;background-image:url('assets/textures/paper-grain.webp');background-size:210px;text-shadow:0 .35px .55px currentColor}
+.archive-quote{position:relative;isolation:isolate;border:0;padding:30px 34px 32px;transform:rotate(-1deg);color:var(--oxide)}
+.archive-quote::before{content:'';position:absolute;inset:0;z-index:-1;background:url('assets/textures/paper-quote.webp') center/100% 100% no-repeat;filter:sepia(.13) brightness(.98) drop-shadow(0 3px 2px #233b2e26);pointer-events:none}
+.intro-bottom .archive-quote p{color:var(--oxide);line-height:1.85;text-shadow:0 .2px .25px currentColor}.archive-quote cite{color:var(--ink);margin-top:12px}
+.card,.card:hover,.card:focus-visible{background:transparent;border:0;box-shadow:none;isolation:isolate;padding:10px 12px 23px}
+.card::before{content:'';position:absolute;inset:-7px -4px -5px;z-index:-1;background:url('assets/textures/paper-card.webp') center/100% 100% no-repeat;filter:sepia(.12) brightness(.98) drop-shadow(0 3px 2px #233b2e40);pointer-events:none}
+.card-meta{padding-top:14px}.card-community{padding-bottom:5px}.card:hover::before,.card:focus-visible::before{filter:sepia(.12) brightness(.98) drop-shadow(0 6px 4px #233b2e40)}
+dialog{background-image:url('assets/textures/paper-grain.webp');background-size:420px;background-blend-mode:multiply}.year-heading{margin-bottom:34px}footer{padding-block:32px}
+@media(max-width:700px){.intro{padding-top:29px;padding-bottom:28px;gap:28px}.archive-quote{padding:24px 25px 27px;transform:rotate(-.6deg)}.intro-bottom .archive-quote p{font-size:14px}.grid{gap:25px 17px}.card,.card:hover,.card:focus-visible{padding:7px 8px 20px}.card::before{inset:-5px -3px -4px}.card-meta{padding-top:11px}}
+
+@media(max-width:700px){#years{justify-content:flex-start}}
