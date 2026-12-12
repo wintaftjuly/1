@@ -42,10 +42,9 @@ const homeIcon = 'assets/icons/book-home.png';
 const homeIconUrl = assetUrl(homeIcon);
 const coverHorse = 'assets/icons/horse-home.png';
 const coverHorseUrl = assetUrl(coverHorse);
-const graphicAssets = new Map();
 for (const name of ['angle','cross','stroke','loop','marks','triangle','wave']) {
  const file = 'assets/graphics/' + name + '.svg';
- const url = assetUrl(file); graphicAssets.set(file,url); css = css.replaceAll(file,url);
+ css = css.replaceAll(file, assetUrl(file));
 }
 const cursorData = file => `data:image/svg+xml;base64,${Buffer.from(read(file)).toString('base64')}`;
 const cursors = {
@@ -100,7 +99,6 @@ function compile(template, script, compiledCss=css) {
   .replace('href="favicon.svg"', `href="${favicon}"`)
   .replaceAll(homeIcon, homeIconUrl)
   .replaceAll(coverHorse, coverHorseUrl)
-  .replaceAll('assets/graphics/cross.svg', graphicAssets.get('assets/graphics/cross.svg'))
   .replace(/<script src="[^"]+" defer><\/script>/, '')
   .replace('</body>', `<script>${script}</script></body>`);
  const headers = `/*\n  Content-Security-Policy: ${csp}\n  X-Content-Type-Options: nosniff\n  Referrer-Policy: no-referrer\n  Permissions-Policy: camera=(), microphone=(), geolocation=()\n/assets/published/*\n  Cache-Control: public, max-age=31536000, immutable\n` + [...externalAssets.values()].map(file=>`/${file}\n  Cache-Control: public, max-age=31536000, immutable\n`).join('');

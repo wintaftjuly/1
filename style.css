@@ -174,7 +174,7 @@ header:empty{display:none}
 
 /* A smaller corner icon with a generous touch target. */
 .intro>.archive-home{position:absolute;top:20px;right:4.5%;display:flex;align-items:center;justify-content:center;width:44px;height:44px;padding:8px;margin:0;z-index:2;text-decoration:none}
-.intro>.archive-home img{width:30px;height:30px}
+.intro>.archive-home img{width:30px;height:30px;filter:grayscale(1) contrast(1.9)}
 @media(max-width:700px){.intro>.archive-home{top:10px;right:5%;padding:8px}.intro>.archive-home img{width:28px;height:28px}}
 
 /* Restrained early-iPhone tactility: segmented playback and immediate pressed feedback. */
@@ -257,14 +257,6 @@ header:empty{display:none}
   mask: url('assets/graphics/angle.svg') center / contain no-repeat;
   transform: rotate(-9deg);
 }
-.intro-cross {
-  position: absolute;
-  top: 12%;
-  right: -12%;
-  width: 58%;
-  height: auto;
-  transform: rotate(-12deg);
-}
 .intro-horse {
   position: absolute;
   top: 12%;
@@ -341,7 +333,6 @@ header:empty{display:none}
   .intro h1 { font-size: clamp(72px, 23vw, 108px); }
   .intro-brand .archive-identity { margin: 12px 0 0 .85rem; }
   .intro-art { width: min(100%, 240px); }
-  .intro-cross { right: -8%; }
   .intro > .intro-bottom { grid-column: 1 / -1; }
   .year-section { padding-top: 32px; column-gap: 12px; }
   .year-section > .grid { gap: 38px 16px; padding: 28px 6px 10px; }
