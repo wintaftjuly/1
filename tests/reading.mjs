@@ -1,0 +1,41 @@
+import {readFileSync,existsSync,readdirSync} from 'node:fs';
+import assert from 'node:assert/strict';
+import {digest} from '../scripts/bookshelf.mjs';
+import {readingIndex} from '../scripts/reading.mjs';
+const root=new URL('../',import.meta.url),read=path=>readFileSync(new URL(path,root),'utf8').replaceAll('\r\n','\n');
+const html=read('dist/books/index.html'),headers=read('dist/_headers');
+assert(!existsSync(new URL('dist-admin/books/',root)));
+assert(!read('dist/index.html').includes('href="/books/'));
+assert(!html.includes('iframe')&&html.includes('noindex'));
+assert(!/notion\.|attachment:|notion-file-block|amazonaws\.com|file:\/\//i.test(read('recent-books.json')));
+for(const item of html.matchAll(/(?:href|src|data-source)="([^"]+)"/g)){
+ const url=new URL(item[1],new URL('dist/books/',root));
+ assert(url.href.startsWith(new URL('dist/',root).href)&&existsSync(url),item[1]);
+ if(!item[1].startsWith('..')){
+  assert(item[1].includes(digest(read('dist/books/'+item[1]))));
+  assert(headers.includes('/books/'+item[1]+'\n  Cache-Control: public'));
+ }
+}
+const js=read('dist/books/'+html.match(/src="(reader\..+?\.js)"/)[1]);
+assert(!/iframe|\.notion\.(site|so)|innerHTML|\.reader-external/.test(js));
+assert(!/meta\.page/.test(js)&&js.includes("reader?'button':'a'"));
+const index=JSON.parse(js.match(/^const BOOK_NOTES=(.+);/)[1]);
+const books=JSON.parse(read('recent-books.json'));
+let pages=0,children=0;
+function inspect(page){
+ assert(typeof page.body==='string');
+ children+=page.children.length;
+ for(const sub of page.children)inspect(sub);
+}
+assert.deepEqual(index,readingIndex(books,read,(file,data)=>{
+ const stored=read('dist/books/'+file);
+ assert(stored===data&&file==='notes/'+digest(data)+'.json');inspect(JSON.parse(data));pages++;
+}));
+assert.equal(readdirSync(new URL('dist/books/notes/',root)).length,new Set(index.map(b=>b.note).filter(Boolean)).size);
+const written=books.find(b=>b.reading.length);
+if(written){
+ assert.throws(()=>readingIndex([{...written,title:written.title+'?'}],read,()=>{}),/match/);
+ assert.throws(()=>readingIndex([written],()=>'',()=>{}),/changed/);
+}
+assert.throws(()=>readingIndex([{categories:['https://example.com'],reading:[]}],read,()=>{}));
+console.log('Verified standalone reading list',{books:books.length,pages,children});

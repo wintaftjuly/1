@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="ko" class="public-archive book-page">
+<head>
+ <meta charset="utf-8">
+ <meta name="viewport" content="width=device-width,initial-scale=1">
+ <meta name="referrer" content="no-referrer">
+ <meta name="robots" content="noindex,nofollow">
+ <meta name="theme-color" content="#eae5db">
+ <title>최근 읽은 책</title>
+ <link rel="icon" href="../favicon.svg">
+ <!-- styles -->
+</head>
+<body>
+ <main id="bookshelf" aria-labelledby="shelf-title" data-source="../SHELF_FILE">
+  <div class="shelf-top">
+   <h1 id="shelf-title"><span class="print-text">최근 읽은 책</span><span class="print-ink shelf-heading" aria-hidden="true"></span></h1>
+   <div class="shelf-tools">
+    <label class="book-categories">
+     <select id="book-category" aria-label="책 분류"><option value="">전체</option></select>
+    </label>
+    <input id="shelf-search" type="search" aria-label="제목 또는 작가 검색" autocomplete="off" hidden>
+    <button type="button" class="shelf-find" aria-label="책 검색" aria-controls="shelf-search" aria-expanded="false">
+     <svg aria-hidden="true" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2"><circle cx="7.3" cy="7.3" r="5.5"/><path d="m11.3 11.3 5.3 5.3"/></svg>
+    </button>
+   </div>
+  </div>
+  <div class="shelf-body">
+   <div class="shelf-preview" aria-hidden="true"></div>
+   <div class="shelf-scroll">
+    <p class="shelf-status" role="status">불러오는 중…</p>
+    <ol class="shelf-list" role="list"></ol>
+   </div>
+  </div>
+ </main>
+ <dialog id="book-reader" aria-labelledby="reader-name">
+  <div class="reader-top">
+   <button class="reader-back" type="button" aria-label="윗글로 돌아가기" hidden>
+    <svg aria-hidden="true" viewBox="0 0 18 18"><path d="M9 2L2 9l7 7M2 9H17"/></svg>
+   </button>
+   <h2 id="reader-name"></h2>
+   <button type="button" class="reader-close" aria-label="닫기" autofocus>
+    <svg aria-hidden="true" viewBox="0 0 18 18"><path d="M2 2l14 14M16 2 2 16"/></svg>
+   </button>
+  </div>
+  <div class="reader-content" tabindex="0"></div>
+ </dialog>
+ <script src="READER_SCRIPT" defer></script>
+</body>
+</html>

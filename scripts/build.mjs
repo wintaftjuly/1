@@ -4,6 +4,7 @@ import { fileURLToPath } from 'node:url';
 import { resolve } from 'node:path';
 import { bookRow } from '../shared/books.mjs';
 import { assembleShelf, topBooks, digest } from './bookshelf.mjs';
+import { readingIndex } from './reading.mjs';
 const root = fileURLToPath(new URL('../', import.meta.url));
 // HTML parsing normalizes CRLF; CSP hashes must use the same LF source.
 const read = file => readFileSync(resolve(root, file), 'utf8').replace(/\r\n?/g, '\n');
@@ -47,7 +48,7 @@ for (const font of ['ChillJinshuSongHeavy','Danjo-YearDigits','OnulIlmaek-Ascii'
 }
 const grainFile = 'assets/print/grain.png';
 css = css.replaceAll(grainFile, assetUrl(grainFile));
-const homeIcon = 'assets/icons/book-home.png';
+const homeIcon = 'assets/icons/postype.svg';
 const homeIconUrl = assetUrl(homeIcon);
 const coverHorse = 'assets/icons/horse-home.png';
 const coverHorseUrl = assetUrl(coverHorse);
@@ -100,7 +101,8 @@ for(const file of readdirSync(resolve(root,'assets/print/shelf')).sort()){
  if(file!==digest(pack)+'.json')throw Error('Bad print pack '+file);
  Object.assign(prints,JSON.parse(pack));
 }
-const shelf=assembleShelf(JSON.parse(read('recent-books.json')),prints,(file,bytes)=>shelfAssets.set(file,bytes));
+const shelfRows=JSON.parse(read('recent-books.json'));
+const shelf=assembleShelf(shelfRows,prints,(file,bytes)=>shelfAssets.set(file,bytes));
 const shelfData=encode(shelf);
 const shelfFile='shelf.'+digest(shelfData)+'.json';
 shelfAssets.set(shelfFile,shelfData);
@@ -177,7 +179,7 @@ const cursorStart = publicTemplate.indexOf('<div id="cursor"');
 publicTemplate = publicTemplate.slice(0, toolbarStart) + publicTemplate.slice(cursorStart);
 let reader = `const BUNDLED_CURSORS=${encode(cursors)};\nconst BUNDLED_PORTRAITS={};\nconst BUNDLED_ARCHIVE=[];\nconst BUNDLED_COPY=${encode(publicCopy)};\n${publishedLoader}\n${galleryLayout}\n${mediaValidation}\n${read('public.js')}\n${read('showcase.js')}\n${read('audio.js')}\n${read('spine.js')}\n${read('cursor.js')}`;
 reader = `const PUBLIC_FONT_URL=${encode(externalAssets.get(fontFile))};\n${read('shared/mobile-font.mjs').replaceAll('export function ','function ')}\n${read('shared/scroll-images.mjs').replaceAll('export function ','function ')}\nconst BUNDLED_TAPES=${encode(tapes)};\n${reader}`;
-reader = ('const LETTERING='+encode(lettering)+',PRINT_MARKS='+encode(printMarks)+';\n'+reader).replaceAll('</script', '<\\/script');
+reader = ('const LETTERING='+encode(lettering)+',PRINT_MARKS='+encode(printMarks)+';\n'+read('shelf.js')+'\n'+reader).replaceAll('</script', '<\\/script');
 function compile(template, script, compiledCss=css) {
  const isReader=template.includes('public-archive');
  const sheet=stylesheet(isReader?'archive':'editor',compiledCss);
@@ -218,6 +220,22 @@ function outputDirectory(name, bundle) {
 css=css.replace(/\/\*[\s\S]*?\*\//g,'').replace(/[\r\n\t]+/g,'').replace(/ {2,}/g,' ');
 const publicCss=css.replace(/@font-face\{font-family:'ArchiveText'[^}]*\}/g,face=>`@media not all and (pointer:coarse){${face}}`);
 const publicBundle = compile(publicTemplate, reader,publicCss), editorBundle = compile(editorTemplate, app);
+// This preview is separate from both the character archive and the editor.
+const bookAssets=new Map();
+const notes=readingIndex(shelfRows,read,(file,bytes)=>bookAssets.set(file,bytes));
+const js='const BOOK_NOTES='+encode(notes)+';\n'+read('shelf.js')+'\n'+read('reader.js');
+const scriptFile='reader.'+digest(js)+'.js';
+const pageCSS=read('books.css')+'\n@media(pointer:coarse){@font-face{font-family:"ArchiveText";src:url("../'+externalAssets.get(fontFile)+'") format("woff2");font-weight:400;font-display:swap}}';
+const styleFile='books.'+digest(pageCSS)+'.css';
+const links=[...publicBundle.sheets.map(x=>'../'+x),styleFile].map(x=>'<link rel="stylesheet" href="'+x+'">').join('\n ');
+const page=read('src/books.html').replace('<!-- styles -->',()=>links).replace('SHELF_FILE',shelfFile).replace('READER_SCRIPT',scriptFile);
+bookAssets.set(scriptFile,js);
+bookAssets.set(styleFile,pageCSS);
+publicBundle.headers+='/books/\n  Cache-Control: no-cache\n/books/index.html\n  Cache-Control: no-cache\n';
+for(const path of [styleFile,scriptFile])publicBundle.headers+='/books/'+path+'\n  Cache-Control: public, max-age=31536000, immutable\n';
+bookAssets.set('index.html',page);
 writeFileSync(resolve(root,'index.html'),publicBundle.html);writeFileSync(resolve(root,'_headers'),publicBundle.headers);
 outputDirectory('dist',publicBundle);outputDirectory('dist-admin',editorBundle);
+mkdirSync(resolve(root,'dist/books/notes'),{recursive:true});
+for(const [path,data] of bookAssets)writeFileSync(resolve(root,'dist/books',path),data);
 console.log('Built read-only public site in dist/ and separate editor in dist-admin/. Protect the editor with Cloudflare Access before publishing it.');

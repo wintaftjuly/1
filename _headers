@@ -1,5 +1,5 @@
 /*
-  Content-Security-Policy: default-src 'self'; script-src 'self' 'sha256-1L5D+SKy1gCDXlnoM/T0yoHQmSgu/U/D8DqfsgRBkEQ='; style-src 'self' 'sha256-thkFVhPDJPMwsrVT9zLGO6V4OsV+LPdiNtV/ZKD83q4='; img-src 'self' data: https:; media-src 'self'; font-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'none'
+  Content-Security-Policy: default-src 'self'; script-src 'self' 'sha256-Tnzz3FSDZRNe/d8gbC/KHFw4gK95Z2hFyQs4Mg84ksY='; style-src 'self' 'sha256-thkFVhPDJPMwsrVT9zLGO6V4OsV+LPdiNtV/ZKD83q4='; img-src 'self' data: https:; media-src 'self'; font-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'none'
   X-Content-Type-Options: nosniff
   Referrer-Policy: no-referrer
   Permissions-Policy: camera=(), microphone=(), geolocation=()
@@ -19,7 +19,7 @@
   Cache-Control: public, max-age=31536000, immutable
 /assets/print/grain.14bae7ed660d68b4.png
   Cache-Control: public, max-age=31536000, immutable
-/assets/icons/book-home.ee53c625d161a310.png
+/assets/icons/postype.0473b3023bc874cf.svg
   Cache-Control: public, max-age=31536000, immutable
 /assets/icons/horse-home.bb2757d6f65315d8.png
   Cache-Control: public, max-age=31536000, immutable
@@ -89,7 +89,7 @@
   Cache-Control: public, max-age=31536000, immutable
 /assets/audio/bgm-stream.ed86b81c9ed23dee.mp3
   Cache-Control: public, max-age=31536000, immutable
-/archive.96a0727e8bb30c8c.css
+/archive.af611f083f945384.css
   Cache-Control: public, max-age=31536000, immutable
 /artwork.81ce62c1de3d9532.css
   Cache-Control: public, max-age=31536000, immutable
@@ -148,4 +148,12 @@
 /assets/covers/76478c2b23445078676d599e.webp
   Cache-Control: public, max-age=31536000, immutable
 /shelf.025091559c29d75b05755069.json
+  Cache-Control: public, max-age=31536000, immutable
+/books/
+  Cache-Control: no-cache
+/books/index.html
+  Cache-Control: no-cache
+/books/books.0177969500b0946f3e1da21f.css
+  Cache-Control: public, max-age=31536000, immutable
+/books/reader.749d69090a2ce2935ca70f1e.js
   Cache-Control: public, max-age=31536000, immutable
