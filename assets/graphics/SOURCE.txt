@@ -1,0 +1,4 @@
+User-authorized free SVG sources from the supplied scribbles-free-svg Drive folder. Original paths preserved.
+Scribble-13.svg: https://drive.google.com/file/d/1u7SIr-iCRAanF3etN6ePE3aG2hzC5eKW/view
+Scribble-7.svg: https://drive.google.com/file/d/1C-3_cP6x4hiHaIAQWVBio4Py9MFdM72J/view
+Scribble-47.svg: https://drive.google.com/file/d/16Qa4UXaSYCpM7Wvfo5CwsmPpwhoXkuAi/view

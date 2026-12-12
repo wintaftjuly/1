@@ -38,7 +38,7 @@ function showDetail(id) {
  $('#detail-community').textContent = row.community; $('#detail-note').textContent = row.note;
  $('#detail').showModal();
 }
-function render() {
+function render() {renderHero([...records].sort((a,b)=>b.year-a.year)[0]);
  const archive = $('#archive'), nav = $('#years'); archive.replaceChildren(); nav.replaceChildren();let photoIndex=0;
  const years = [...new Set(records.map(row => row.year))].sort((a,b) => b-a);
 
@@ -92,3 +92,5 @@ try{
  const state=JSON.parse(embedded.textContent),nextRecords=validateRecords(state.archive),nextCopy=validateCopy(state.settings);
  records=nextRecords;siteCopy=nextCopy;render();document.documentElement.classList.remove('archive-loading','copy-pending');
 }catch{refreshPublishedData();}
+
+function renderHero(row){const feature=$('#intro-feature'),button=$('#hero-portrait');if(!feature||!button)return;feature.hidden=!row;if(!row)return;const img=$('#hero-image');img.src=BUNDLED_PORTRAITS[row.image]||row.image;img.alt=row.name+'의 초상';$('#hero-name').textContent=row.name;$('#hero-community').textContent=row.community;button.setAttribute('aria-label',row.name+' 상세 보기');button.onclick=()=>showDetail(row.id);}
