@@ -84,15 +84,15 @@ if (!Array.isArray(recentBooks) || recentBooks.length > 5 ||
 }
 const escapeHtml = text => text.replace(/[&<>]/g, character => ({'&':'&amp;', '<':'&lt;', '>':'&gt;'})[character]);
 const bookRows = recentBooks.map(({title, author}) => {
- const byline = author ? ' / ' + escapeHtml(author) : '';
- return '<li>' + escapeHtml(title) + byline + '</li>';
+ const byline = author ? '<span class="book-author">' + escapeHtml(author) + '</span>' : '';
+ return '<li><span class="book-title">' + escapeHtml(title) + '</span>' + byline + '</li>';
 }).join('');
 const readingList = recentBooks.length ? `
- <section class="recent-books" aria-labelledby="recent-books-label">
-  <h2 id="recent-books-label">읽고 있는 책</h2>
+ <section class="recent-books" aria-label="최근 완독한 책">
   <ol role="list">${bookRows}</ol>
-  <a class="more-books" href="https://wealthy-liquid-b13.notion.site/b41827d9f00f4026ab3b4a19792a67b6?pvs=74"
-    target="_blank" rel="noopener noreferrer" aria-label="노션 책장에서 더 보기"><span aria-hidden="true">···</span></a>
+  <svg class="book-page-tail" viewBox="0 0 22 13" aria-hidden="true" focusable="false">
+   <path d="M1 2h19l-4 4M4 6h13l-4 4M7 10h7l-2 2" fill="none" stroke="currentColor"/>
+  </svg>
  </section>` : '';
 const editorTemplate = read('src/index.html').replace('<!-- recent-books -->', () => readingList);
 const publicCopy = {...JSON.parse(read('settings.json')),titleLead:'',titleAccent:'',managerTitle:''};

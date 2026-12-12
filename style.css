@@ -297,16 +297,9 @@ header:empty{display:none}
   padding: 0;
 }
 .recent-books {
-  width: clamp(175px, 27vw, 238px);
-  margin-bottom: 8px;
+  width: clamp(185px, 27vw, 245px);
+  margin-bottom: 9px;
   color: #a51d23;
-  text-align: right;
-}
-.recent-books h2 {
-  margin: 0 0 8px;
-  font-size: 9px;
-  font-weight: 600;
-  line-height: 1.4;
 }
 .recent-books ol {
   display: grid;
@@ -314,24 +307,30 @@ header:empty{display:none}
   margin: 0;
   padding: 0;
   list-style: none;
-  font-size: 11px;
+  font-size: 10.5px;
   font-weight: 500;
   line-height: 1.44;
   word-break: keep-all;
   overflow-wrap: anywhere;
 }
-.more-books {
-  display: inline-flex;
-  justify-content: flex-end;
-  align-items: center;
-  min-width: 44px;
-  min-height: 24px;
-  color: inherit;
-  font-size: 16px;
-  line-height: 1;
-  letter-spacing: .18em;
+.recent-books li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: baseline;
+  column-gap: 8px;
 }
-.more-books:is(:hover, :focus-visible) { color: var(--ink); }
+.book-title { text-align: left; }
+.book-author {
+  max-width: 9em;
+  font-size: .9em;
+  text-align: right;
+}
+.book-page-tail {
+  display: block;
+  width: 18px;
+  height: 11px;
+  margin: 9px 0 0 auto;
+}
 .intro > .archive-home { z-index: 5; }
 
 /* Cards wrap in archive order, with a small offset down from the neighbouring print. */
