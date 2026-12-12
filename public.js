@@ -41,11 +41,11 @@ function showDetail(id) {
 function render() {
  const archive = $('#archive'), nav = $('#years'); archive.replaceChildren(); nav.replaceChildren();let photoIndex=0;
  const years = [...new Set(records.map(row => row.year))].sort((a,b) => b-a);
- $('#total').textContent = String(records.length).padStart(2,'0') + ' ' + siteCopy.characterLabel + ' / ' + years.length + ' ' + siteCopy.seasonLabel;
+
  years.forEach(year => {
   const group = records.filter(row => row.year === year), link = el('a','',String(year)); link.href = '#year-' + year; nav.append(link);
   const section = el('section','year-section'); section.id = 'year-' + year;
-  const heading = el('div','year-heading'), title = el('div','year-title'); title.append(el('h2','',String(year)),el('span','',String(group.length).padStart(2,'0') + ' ' + siteCopy.characterLabel)); heading.append(title); section.append(heading);
+  const heading = el('div','year-heading'), title = el('div','year-title'); title.append(el('h2','',String(year))); heading.append(title); section.append(heading);
   const grid = el('div','grid');
   group.forEach((row,index) => {
    const card = el('button','card'); applyCardAngle(card,row.id);applyCardTape(card,row.id); card.setAttribute('aria-label',row.name+' · '+row.community+' · '+year+'년 상세 보기');
