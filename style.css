@@ -197,7 +197,7 @@ header:empty{display:none}
   display: block;
   height: auto;
   min-height: 0;
-  padding: clamp(30px, 3.2vw, 52px) 4.5% 22px;
+  padding: clamp(30px, 3.2vw, 52px) 4.5% 52px;
   overflow: hidden;
   border-bottom: 0;
   isolation: isolate;
@@ -267,10 +267,10 @@ header:empty{display:none}
 }
 .intro-stroke {
   position: absolute;
-  left: 45%;
-  bottom: 7%;
-  width: 34%;
-  height: 18%;
+  left: 42%;
+  bottom: 3%;
+  width: 45%;
+  height: 29%;
   background: var(--ink);
   mask: url('assets/graphics/stroke.svg') center / contain no-repeat;
   transform: rotate(-8deg);
@@ -338,7 +338,7 @@ header:empty{display:none}
   .year-section > .grid > .card:nth-child(even) { margin-top: 20px; }
 }
 @media (max-width: 700px) {
-  .intro { padding: 32px 5% 20px; }
+  .intro { padding: 32px 5% 40px; }
   .intro-layout {
     --cover-title-width: clamp(76px, 26vw, 130px);
     --cover-column-gap: 12px;

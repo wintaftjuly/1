@@ -1,5 +1,5 @@
 /*
-  Content-Security-Policy: default-src 'self'; script-src 'self' 'sha256-ZnWFgg4yz/IlXyiNv1UEZF1Q0Ysy0eRKZeSoTG2FOz8='; style-src 'self' 'sha256-51zx4hFsGgQgRcf5ak9oGmK3VokcAdF5hiZwfqaeeaE='; img-src 'self' data: https:; media-src 'self'; font-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'none'
+  Content-Security-Policy: default-src 'self'; script-src 'self' 'sha256-ZnWFgg4yz/IlXyiNv1UEZF1Q0Ysy0eRKZeSoTG2FOz8='; style-src 'self' 'sha256-YlChtNE43lQkxfXxtziFYusKIF8QmSyt9J3iaKdnubA='; img-src 'self' data: https:; media-src 'self'; font-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'none'
   X-Content-Type-Options: nosniff
   Referrer-Policy: no-referrer
   Permissions-Policy: camera=(), microphone=(), geolocation=()
