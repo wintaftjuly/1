@@ -32,7 +32,7 @@ function assetUrl(file) {
  externalAssets.set(file,target); return target;
 }
 css = css.replaceAll(fontFile, assetUrl(fontFile)).replaceAll(spineFont, assetUrl(spineFont));
-for (const font of ['ChillJinshuSongHeavy','Danjo-YearDigits']) {
+for (const font of ['ChillJinshuSongHeavy','Danjo-YearDigits','OnulIlmaek-Ascii']) {
  const file = `assets/fonts/${font}.woff2`;
  css = css.replaceAll(file, assetUrl(file));
 }

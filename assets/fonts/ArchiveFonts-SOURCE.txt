@@ -32,3 +32,5 @@ Source: https://drive.google.com/file/d/1qhnpLFzL46MWw_t9Bqb9c5_HYD_jinlT/view
 Original SHA-256 478fa74f596e68a6974a378f31fd66efa3f9ec76afe137dae1150364f0a5edaa
 
 Restored OnulSamhwagothic-Regular for the interface and footer credits. Transcity Regular is restored on the spine (see Transcity-SOURCE.txt). Danjo-YearDigits is a digits-only subset of Danjo Bold for the large year headings, with the original numeral outlines preserved.
+
+OnulIlmaek-Ascii retains the printable ASCII characters from OnulIlmaek-Minburi-Regular for the cover byline.

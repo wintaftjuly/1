@@ -360,6 +360,7 @@ header:empty{display:none}
 @font-face{font-family:'ArchiveText';font-style:normal;font-weight:400;font-display:swap;src:url('assets/fonts/OnulSamhwagothic-Regular.woff2') format('woff2')}
 @font-face{font-family:'ArchiveDisplay';font-style:normal;font-weight:700;font-display:swap;src:url('assets/fonts/Danjo-YearDigits.woff2') format('woff2')}
 @font-face{font-family:'ArchiveLogo';font-style:normal;font-weight:900;font-display:swap;src:url('assets/fonts/ChillJinshuSongHeavy.woff2') format('woff2')}
+@font-face{font-family:'ArchiveHandle';font-style:normal;font-weight:400;font-display:swap;src:url('assets/fonts/OnulIlmaek-Ascii.woff2') format('woff2')}
 *,*::before,*::after{font-family:'ArchiveText',sans-serif!important}
 .intro h1 [data-copy=titleLead],.intro h1 [data-copy=titleAccent]{font-family:'ArchiveLogo',serif!important;font-weight:900}
 .year-title h2,.year-title h2 .year-digit{font-family:'ArchiveDisplay',sans-serif!important;font-weight:700}
@@ -377,8 +378,10 @@ header:empty{display:none}
   font-synthesis: none;
 }
 .intro-meta .archive-social {
-  font-size: 17px;
-  font-weight: 700;
+  font-family: 'ArchiveHandle', sans-serif !important;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: .035em;
 }
 .archive-social, #years a, .card-name, .card-community,
 #detail-name, #detail-community, .bgm-player #bgm-time {
@@ -455,7 +458,6 @@ header:empty{display:none}
   transform: rotate(-21deg);
 }
 @media (max-width: 700px) {
-  .intro-meta .archive-social { font-size: 15px; }
   .year-section { padding-bottom: 72px; }
   .year-decoration::before { height: clamp(275px, 79vw, 410px); }
   .year-section:nth-child(6n+1) > .year-decoration::before { left: -54px; bottom: -24px; }
