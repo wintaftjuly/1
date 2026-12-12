@@ -193,31 +193,33 @@ header:empty{display:none}
 @media(pointer:coarse){.bgm-player button{width:44px;height:44px}.bgm-player #bgm-time{height:44px}.bgm-player svg{width:11px;height:11px}}
 @media(prefers-reduced-motion:reduce){#detail[open]{animation:none}.card,.archive-home,.bgm-player button,#years a::after{transition:none}}
 
-/* Keep the cover artwork and credits in a single composition on wide screens. */
+/* Start the cover on the same left edge as the year navigation. */
 .intro {
   position: relative;
   display: block;
   height: auto;
   min-height: 0;
-  padding: clamp(38px, 3.8vw, 62px) 6% 26px;
+  padding: clamp(30px, 3.2vw, 52px) 4.5% 22px;
   overflow: hidden;
   border-bottom: 0;
   isolation: isolate;
 }
 .intro-layout {
+  --cover-title-width: clamp(112px, 12.5vw, 175px);
+  --cover-column-gap: clamp(12px, 2vw, 28px);
   display: grid;
-  grid-template-columns: minmax(0, 35%) minmax(0, 1fr);
+  grid-template-columns: var(--cover-title-width) minmax(0, 1fr);
   align-items: center;
-  gap: 13px clamp(8px, 1.8vw, 25px);
-  width: min(100%, 750px);
-  margin-inline: auto;
+  gap: 16px var(--cover-column-gap);
+  width: min(100%, 615px);
 }
 .intro-brand {
   grid-area: 1 / 1;
   position: relative;
   z-index: 1;
-  justify-self: end;
+  justify-self: start;
   min-width: 0;
+  max-width: 100%;
 }
 .intro h1 {
   display: block;
@@ -247,7 +249,7 @@ header:empty{display:none}
   position: relative;
   grid-area: 1 / 2;
   justify-self: start;
-  width: min(100%, 420px);
+  width: min(100%, 350px);
   aspect-ratio: 1.42;
   pointer-events: none;
 }
@@ -280,19 +282,16 @@ header:empty{display:none}
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  justify-content: space-between;
-  gap: 10px 16px;
-  margin-inline: 11%;
-  padding-top: 13px;
-  border-top: 1px solid #1a1a1a60;
+  gap: 10px var(--cover-column-gap);
 }
 .intro-meta .archive-identity {
+  flex: 0 1 var(--cover-title-width);
   margin: 0;
   white-space: nowrap;
 }
 .intro-meta .intro-bottom {
   width: auto;
-  margin: 0 0 0 auto;
+  margin: 0;
   padding: 0;
 }
 .intro > .archive-home { z-index: 5; }
@@ -340,11 +339,11 @@ header:empty{display:none}
   .year-section > .grid > .card:nth-child(even) { margin-top: 20px; }
 }
 @media (max-width: 700px) {
-  .intro { padding: 40px 6% 20px; }
-  .intro-layout { gap: 12px 8px; }
+  .intro { padding: 32px 5% 20px; }
+  .intro-layout { --cover-title-width: clamp(76px, 26vw, 130px); --cover-column-gap: 12px; row-gap: 12px; }
   .intro h1 { font-size: clamp(72px, 23vw, 108px); }
   .intro-art { width: min(100%, 240px); }
-  .intro-meta { margin-inline: 0; padding-top: 11px; }
+  .intro-meta .archive-identity { flex-basis: auto; }
   .year-section { padding-top: 32px; column-gap: 12px; }
   .year-section > .grid { gap: 38px 16px; padding: 28px 6px 10px; }
 }
