@@ -111,13 +111,84 @@ footer{gap:16px}
 footer .footer-credit{display:block!important;font-family:'OnulSamhwagothic-Regular','Pretendard',sans-serif!important;font-size:12px!important;font-weight:400;font-style:normal;line-height:1.5;letter-spacing:0;text-transform:none}
 @media(max-width:700px){footer .footer-credit{font-size:11px!important}}
 
-/* Fine print grain across the page; no paper shapes or aged textures. */
-body::before{content:'';position:fixed;inset:0;z-index:60;pointer-events:none;background-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22180%22%20height%3D%22180%22%20viewBox%3D%220%200%20180%20180%22%3E%3Cfilter%20id%3D%22grain%22%3E%3CfeTurbulence%20type%3D%22fractalNoise%22%20baseFrequency%3D%22.88%22%20numOctaves%3D%223%22%20stitchTiles%3D%22stitch%22%2F%3E%3CfeColorMatrix%20type%3D%22saturate%22%20values%3D%220%22%2F%3E%3C%2Ffilter%3E%3Cpath%20fill%3D%22%23808080%22%20filter%3D%22url(%23grain)%22%20d%3D%22M0%200h180v180H0z%22%2F%3E%3C%2Fsvg%3E");background-size:180px 180px;mix-blend-mode:soft-light;opacity:.13}
-.intro h1 [data-copy=titleAccent]{background:var(--oxide);color:var(--cream)}
-@media(max-width:700px){#years{justify-content:flex-start}}
-
 /* A direct identity link, a quiet Homepage link, and compact music controls. */
 .intro{grid-template-columns:minmax(0,1fr) auto;gap:24px 36px}.intro-bottom{width:auto;align-self:end;justify-self:end}
 .archive-identity{margin-top:26px;gap:0}.archive-identity .archive-social{font-size:22px;line-height:1.5;letter-spacing:.01em;text-transform:none}
 .archive-postype{margin-top:9px;font-size:14px;line-height:1.6;letter-spacing:.02em;text-transform:none}
 @media(max-width:700px){.intro{grid-template-columns:minmax(0,1fr);gap:22px}.archive-identity{margin-top:21px}.archive-identity .archive-social{font-size:19px}.archive-postype{font-size:14px}.intro-bottom{justify-self:end}}
+
+/* Screenprint palette: warm stock, near-black ink and a single saturated red. */
+:root{--jade:#e7e2d8;--oxide:#c91d21;--cream:#eee9df;--dark:#1a1a1a;--paper:#eee9df;--ink:#1a1a1a;--muted:#494640;--line:#1a1a1a40;--accent:var(--oxide);--poster-red:var(--oxide);--poster-pink:var(--jade);--poster-lime:var(--cream);--fresh-green:var(--jade)}
+body{background:var(--jade);color:var(--ink)}body::before{content:'';position:fixed;inset:0;z-index:60;pointer-events:none;background:url('assets/print/grain.png') repeat;background-size:192px 192px;mix-blend-mode:normal;opacity:.34}
+header{border-bottom-color:#1a1a1a2b}header,.header-actions .text-button,.header-actions .text-button:hover{color:var(--ink)}
+.archive-spine{background:var(--ink);color:var(--paper);border-right:1px solid var(--oxide)}.spine-progress{background:#eee9df30}.spine-progress:after{background:var(--oxide)}
+.intro h1,.intro h1 [data-copy=titleLead]{color:var(--oxide)}.intro h1 [data-copy=titleAccent]{background:var(--ink);color:var(--paper)}
+.archive-subtitle,.archive-postype,.bgm-player{color:var(--ink)}.archive-social,.archive-postype{text-decoration-color:currentColor}
+#years{background:var(--jade);border-color:#1a1a1a55}#years a{background:var(--jade);color:var(--ink);border-color:#1a1a1a77}#years a:hover,#years a.active{background:var(--oxide);color:var(--paper);border-color:var(--oxide)}
+.year-section,.year-section:nth-child(3n+2),.year-section:nth-child(3n){--sheet:var(--jade);--sheet-ink:var(--ink);--sheet-title:var(--ink);--sheet-line:#1a1a1a40;background:var(--sheet);color:var(--sheet-ink);border-color:var(--sheet-line)}
+.year-title h2,.year-section:nth-child(3n+2) .year-title h2,.year-section:nth-child(3n) .year-title h2{color:var(--ink)}.year-heading,.year-caption{border-color:var(--sheet-line)}.year-caption{color:var(--ink)}
+.card,.card:hover,.card:focus-visible{background:var(--paper);color:var(--ink);border-color:#1a1a1a22}.card{box-shadow:0 1px 0 #1a1a1a26}.card:hover,.card:focus-visible{box-shadow:2px 5px 10px #1a1a1a20}
+.card-name,#detail-name,#detail-alt-name{color:#1a1a1a}.card-name{font-size:19.2px}.card-community{font-size:12.8px;color:var(--muted)}.card-num{color:var(--oxide)}
+.portrait::after,.card:hover .portrait::after,.card:focus-visible .portrait::after,.card.showcase-hover .portrait::after{content:none!important;display:none!important}
+.card:focus-visible,#years a:focus-visible{outline-color:var(--ink)}footer{background:var(--jade);color:var(--ink);border-color:#1a1a1a40}
+dialog{background:var(--paper);color:var(--ink);border-color:#1a1a1a50;box-shadow:0 12px 40px #1a1a1a44}.text-button,.text-button:hover{color:var(--ink)}.bgm-player button,.bgm-player button:hover{background:transparent;color:inherit}
+@media(max-width:900px){.card-name{font-size:17.6px}}
+@media(max-width:700px){.card-name{font-size:16px}.card-community{font-size:10.4px}#years{justify-content:flex-start}}
+
+/* Danjo gives names and year numerals the weight of a printed headline. */
+@font-face{font-family:'Danjo';font-style:normal;font-weight:700;font-display:swap;src:url('assets/fonts/Danjo-bold-Regular.woff2') format('woff2')}
+.card-name,#detail-name{font-family:'Danjo','OnulGoraesil-ExtraBold','Pretendard',sans-serif!important;font-weight:700;line-height:1.28;letter-spacing:-.015em}
+.year-title h2{font-family:'Danjo','Pretendard',sans-serif!important;font-weight:700;letter-spacing:-.045em}
+
+dialog::before{content:'';position:absolute;inset:0;z-index:2;pointer-events:none;background:url('assets/print/grain.png') repeat;background-size:192px 192px;opacity:.34}
+
+/* An editorial year rail and open print grid replace the old folder tabs. */
+header:empty{display:none}
+.intro{padding:44px 4.5% 38px;align-items:end;gap:28px 36px}.intro h1{font-size:clamp(80px,9vw,136px);line-height:1.02;margin:0}.intro-bottom{align-self:end;padding-bottom:4px}
+.archive-identity{margin-top:28px}.archive-postype{margin-top:10px}
+#years{justify-content:flex-start;align-items:center;gap:24px;min-height:62px;padding:0 4.5%;border:0;border-block:1px solid #1a1a1a45;background:var(--jade);scrollbar-width:none}
+#years::-webkit-scrollbar{display:none}
+#years a,#years a.active{position:relative;display:block;margin:0;padding:18px 4px 16px;clip-path:none;border:0;background:transparent;color:var(--ink);font-family:'Pretendard',sans-serif!important;font-size:14px;font-weight:600;line-height:1.4;letter-spacing:.03em;text-decoration:none}
+#years a::after{content:'';position:absolute;left:4px;right:4px;bottom:10px;height:2px;background:var(--oxide);transform:scaleX(0);transform-origin:left;transition:transform .18s ease}
+#years a:hover,#years a.active{background:transparent;color:var(--oxide)}#years a:hover::after,#years a.active::after{transform:scaleX(1)}
+.year-section{display:grid;grid-template-columns:96px minmax(0,1fr);column-gap:34px;align-content:start;padding:56px 4.5% 60px;min-height:calc(100svh - 62px);scroll-margin-top:62px;scroll-snap-align:start;border-bottom:1px solid #1a1a1a40}
+.year-heading{grid-column:1;grid-row:1;position:sticky;top:94px;display:block;align-self:start;margin:0;padding:0;border:0}
+.year-title{display:block}.year-title h2{writing-mode:vertical-rl;text-orientation:upright;transform:none;font-size:88px;line-height:1;letter-spacing:-.1em;margin:0}
+.year-heading::after{content:'';display:block;width:6px;height:42px;margin:24px auto 0;background:var(--oxide)}
+.year-section>.grid{grid-column:2;grid-row:1;grid-template-columns:repeat(3,minmax(0,1fr));gap:40px 28px;align-items:start}
+.year-caption{display:none}
+.card-name,#detail-name{font-family:'Pretendard',sans-serif!important;font-weight:750;line-height:1.35;letter-spacing:-.035em}
+.card-community,#detail-community{font-family:'Pretendard',sans-serif!important;font-weight:450;line-height:1.6;letter-spacing:-.02em}
+.card-meta{gap:9px}.card-community{margin-top:7px}
+@media(max-width:1100px){.year-section{grid-template-columns:72px minmax(0,1fr);column-gap:26px}.year-title h2{font-size:70px}}
+@media(max-width:900px){.year-section{grid-template-columns:62px minmax(0,1fr);column-gap:24px}.year-section>.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:38px 22px}.year-title h2{font-size:62px}}
+@media(max-width:700px){.intro{grid-template-columns:minmax(0,1fr);padding:30px 5% 28px;gap:21px}.intro h1{font-size:76px}.intro-bottom{padding-bottom:0}.archive-identity{margin-top:23px}#years{gap:16px;min-height:54px;padding-inline:5%}#years a,#years a.active{font-size:12px;padding:15px 2px}#years a::after{left:2px;right:2px;bottom:9px}.year-section{grid-template-columns:34px minmax(0,1fr);column-gap:16px;padding:34px 5% 40px;scroll-margin-top:54px;min-height:calc(100svh - 54px)}.year-heading{position:static}.year-title h2{font-size:38px;letter-spacing:-.08em}.year-heading::after{width:4px;height:28px;margin-top:17px}.year-section>.grid{gap:28px 13px}.card-meta{gap:5px}}
+
+.year-title h2{display:flex;flex-direction:column;align-items:center;writing-mode:horizontal-tb;line-height:.96;letter-spacing:0}
+.year-title h2 .year-digit{display:block;font:inherit;font-family:inherit!important;line-height:.96;letter-spacing:0;color:inherit}
+
+/* Keep the user's home icon beside the handle and preserve the existing destination. */
+.archive-identity{align-items:center;gap:17px}.archive-identity .archive-home{display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto;width:32px;height:32px;padding:0;margin:0;text-decoration:none;transition:transform .18s ease}
+.archive-home img{display:block;width:32px;height:32px;object-fit:contain}.archive-home:hover{transform:translateY(-2px)}.archive-home:focus-visible{outline:2px solid var(--oxide);outline-offset:5px}
+@media(max-width:700px){.archive-identity{gap:14px}.archive-identity .archive-home,.archive-home img{width:30px;height:30px}}
+
+/* A smaller corner icon with a generous touch target. */
+.intro>.archive-home{position:absolute;top:20px;right:4.5%;display:flex;align-items:center;justify-content:center;width:44px;height:44px;padding:8px;margin:0;z-index:2;text-decoration:none}
+.intro>.archive-home img{width:28px;height:28px}
+@media(max-width:700px){.intro>.archive-home{top:10px;right:5%;padding:9px}.intro>.archive-home img{width:26px;height:26px}}
+
+/* Restrained early-iPhone tactility: segmented playback and immediate pressed feedback. */
+.bgm-player{gap:0;border:1px solid #1a1a1a55;border-radius:6px;background:linear-gradient(#f5f1e8,#dcd7cd);box-shadow:inset 0 1px 0 #fff9,0 1px 1px #1a1a1a14;color:var(--ink)}
+.bgm-player,.bgm-player *{font-family:'Pretendard',sans-serif!important}
+.bgm-player button{width:34px;height:30px;padding:0;border:0;border-right:1px solid #1a1a1a30;border-radius:0;background:transparent;color:inherit;box-shadow:inset 0 1px 0 #fff6;transition:background .12s,box-shadow .12s,transform .12s;opacity:1}
+.bgm-player button:first-child{border-radius:5px 0 0 5px}.bgm-player button:hover{background:#ffffff30;opacity:1}
+.bgm-player button[aria-pressed=true],.bgm-player button:active{background:linear-gradient(#c7c2b9,#ded9cf);box-shadow:inset 0 2px 3px #1a1a1a35;opacity:1}
+.bgm-player button:active{transform:translateY(1px)}.bgm-player svg{width:10px;height:10px}
+.bgm-player #bgm-time{display:flex;align-items:center;height:30px;padding:0 10px;font-size:10px;font-weight:500;letter-spacing:0;white-space:nowrap}
+.card{transition:transform .22s ease,box-shadow .22s ease}.card:active{transform:translateY(-1px) scale(.99) rotate(var(--card-angle,0deg));transition-duration:.1s}
+.archive-home:active{transform:translateY(1px) scale(.97)}#years a:active{transform:translateY(1px)}
+.close{width:44px;height:44px;display:flex;align-items:center;justify-content:center;padding:0}
+#detail[open]{animation:detail-reveal .2s cubic-bezier(.2,.75,.25,1)}
+@keyframes detail-reveal{from{opacity:0;transform:translateY(8px) scale(.985)}to{opacity:1;transform:translateY(0) scale(1)}}
+@media(pointer:coarse){.bgm-player button{width:44px;height:44px}.bgm-player #bgm-time{height:44px}.bgm-player svg{width:11px;height:11px}}
+@media(prefers-reduced-motion:reduce){#detail[open]{animation:none}.card,.archive-home,.bgm-player button,#years a::after{transition:none}}

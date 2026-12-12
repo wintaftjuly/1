@@ -16,3 +16,7 @@ http://scripts.sil.org/OFL
 OnulGoraesil-ExtraBold.otf source SHA-256: bf330f525426b5dc40dc1deba322a11d150ccbfd9744bda372b3bf1a19872af1
 
 OnulSamhwagothic-Regular.otf source SHA-256: 7a0624f77917f820d239a46975a61c41d7da968921fad911dfc107045567b81c
+
+Danjo Bold by Park Jun-young. Webfont from https://cdn.jsdelivr.net/gh/projectnoonnu/noonfonts_2307-1@1.1/Danjo-bold-Regular.woff2
+Distribution and license text: https://noonnu.cc/font_page/1173
+The distributor permits personal and commercial use and web embedding. Font copyright remains with its creator.

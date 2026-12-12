@@ -34,7 +34,7 @@ function applyCopy() {
 function showDetail(id) {
  const row = records.find(record => record.id === id); if (!row) return;
  $('#detail-image').src = BUNDLED_PORTRAITS[row.detailImage] || row.detailImage || row.image; $('#detail-image').alt = row.name;
- $('#detail-name').textContent = row.name; $('#detail-alt-name').textContent = row.altName || ''; $('#detail-alt-name').hidden = !row.altName; $('#detail-year').textContent = row.year + ' / CHARACTER ARCHIVE';
+ $('#detail-name').textContent = row.name; $('#detail-alt-name').textContent = row.altName || ''; $('#detail-alt-name').hidden = !row.altName;
  $('#detail-community').textContent = row.community; $('#detail-note').textContent = row.note;
  $('#detail').showModal();
 }
@@ -43,13 +43,13 @@ function render() {
  const years = [...new Set(records.map(row => row.year))].sort((a,b) => b-a);
 
  years.forEach(year => {
-  const group = records.filter(row => row.year === year), link = el('a','',String(year)); link.href = '#year-' + year; nav.append(link);
+  const group = records.filter(row => row.year === year), link = el('a','',String(year)); link.href = '#year-' + year; nav.append(link);if(nav.children.length===1)link.classList.add('active');
   const section = el('section','year-section'); section.id = 'year-' + year;
-  const heading = el('div','year-heading'), title = el('div','year-title'); title.append(el('h2','',String(year))); heading.append(title); section.append(heading);
+  const heading = el('div','year-heading'), title = el('div','year-title'); const yearNumber=el('h2','');yearNumber.setAttribute('aria-label',String(year));String(year).split('').forEach(digit=>{const n=el('span','year-digit',digit);n.setAttribute('aria-hidden','true');yearNumber.append(n)});title.append(yearNumber); heading.append(title); section.append(heading);
   const grid = el('div','grid');
   group.forEach((row,index) => {
    const card = el('button','card'); applyCardAngle(card,row.id);applyCardTape(card,row.id); card.setAttribute('aria-label',row.name+' · '+row.community+' · '+year+'년 상세 보기');
-   const portrait = el('div','portrait'); portrait.dataset.viewStory = siteCopy.viewStory;
+   const portrait = el('div','portrait');
    const image = el('img');image.loading=photoIndex<4?'eager':'lazy';image.fetchPriority=photoIndex<4?'high':'auto';image.decoding='async';photoIndex++;image.src = BUNDLED_PORTRAITS[row.image] || row.image; image.alt = row.name+'의 초상';
    if(row.thumbnailImage){const picture=el('picture'),source=el('source');source.media='(max-width: 600px)';source.srcset=row.thumbnailImage;picture.append(source,image);portrait.append(picture);}else portrait.append(image);
    const meta = el('div','card-meta'); meta.append(el('span','card-name',row.name),el('span','card-num',String(index+1).padStart(2,'0')));
@@ -58,7 +58,7 @@ function render() {
   section.append(grid); const caption = el('div','year-caption'); caption.append(el('span','',''),el('span','',String(year))); section.append(caption); archive.append(section);
  });
  if (!years.length) archive.append(el('p','empty','아직 등록된 캐릭터가 없습니다.'));
- observer?.disconnect(); observer = new IntersectionObserver(entries => { for (const entry of entries) if (entry.isIntersecting) nav.querySelectorAll('a').forEach(link => link.classList.toggle('active',link.hash === '#'+entry.target.id)); },{rootMargin:'-10% 0px -60% 0px'});
+ observer?.disconnect(); observer = new IntersectionObserver(entries => { if(archive.getBoundingClientRect().top>=nav.getBoundingClientRect().bottom-1){nav.querySelectorAll('a').forEach((link,i)=>link.classList.toggle('active',i===0));return;} for (const entry of entries) if (entry.isIntersecting) nav.querySelectorAll('a').forEach(link => link.classList.toggle('active',link.hash === '#'+entry.target.id)); },{rootMargin:'-10% 0px -60% 0px'});
  document.querySelectorAll('.year-section').forEach(section => observer.observe(section)); applyCopy();schedulePublicFont();prepareScrollImages();
 }
 $('#detail [data-close]').onclick = () => $('#detail').close();

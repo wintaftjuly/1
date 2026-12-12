@@ -1,5 +1,5 @@
 /*
-  Content-Security-Policy: default-src 'self'; script-src 'self' 'sha256-zqNNxCMErTUoxf1ZuHLKCkx7H/mof1ObaHJ8OU4GdrE='; style-src 'self' 'sha256-GwDHg/3ENs+OKlpWf0kRgBunS7ysYJxe3lsXNwSrYTU='; img-src 'self' data: https:; media-src 'self'; font-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'none'
+  Content-Security-Policy: default-src 'self'; script-src 'self' 'sha256-vkcL2FNujy4Hy57Om6ZojUrapDFKuRLjloBmT1G1y1o='; style-src 'self' 'sha256-wtCwH4/JuXIcSynEYwksOSGf0xZ5/P0fbTA83PkeMaI='; img-src 'self' data: https:; media-src 'self'; font-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'none'
   X-Content-Type-Options: nosniff
   Referrer-Policy: no-referrer
   Permissions-Policy: camera=(), microphone=(), geolocation=()
@@ -14,6 +14,12 @@
 /assets/fonts/ChillJinshuSongHeavy.df66b633b4517bff.woff2
   Cache-Control: public, max-age=31536000, immutable
 /assets/fonts/OnulGoraesil-ExtraBold.5f1251bb16ec114a.woff2
+  Cache-Control: public, max-age=31536000, immutable
+/assets/fonts/Danjo-bold-Regular.94c4cf875828fa10.woff2
+  Cache-Control: public, max-age=31536000, immutable
+/assets/print/grain.14bae7ed660d68b4.png
+  Cache-Control: public, max-age=31536000, immutable
+/assets/icons/home.1b865db51e303ba4.png
   Cache-Control: public, max-age=31536000, immutable
 /assets/tapes/tape-1.56e6039d9a73d0e8.png
   Cache-Control: public, max-age=31536000, immutable

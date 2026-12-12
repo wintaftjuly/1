@@ -32,10 +32,14 @@ function assetUrl(file) {
  externalAssets.set(file,target); return target;
 }
 css = css.replaceAll(fontFile, assetUrl(fontFile)).replaceAll(spineFont, assetUrl(spineFont));
-for (const font of ['PretendardVariable','ChillJinshuSongHeavy','OnulGoraesil-ExtraBold']) {
+for (const font of ['PretendardVariable','ChillJinshuSongHeavy','OnulGoraesil-ExtraBold','Danjo-bold-Regular']) {
  const file = `assets/fonts/${font}.woff2`;
  css = css.replaceAll(file, assetUrl(file));
 }
+const grainFile = 'assets/print/grain.png';
+css = css.replaceAll(grainFile, assetUrl(grainFile));
+const homeIcon = 'assets/icons/home.png';
+const homeIconUrl = assetUrl(homeIcon);
 const cursorData = file => `data:image/svg+xml;base64,${Buffer.from(read(file)).toString('base64')}`;
 const cursors = {
   arrow: 'assets/cursors/left_ptr.svg',
@@ -87,6 +91,7 @@ function compile(template, script, compiledCss=css) {
  const html = template
   .replace(/<link rel="stylesheet" href="[^"]+">/, `<style>${compiledCss}</style>`)
   .replace('href="favicon.svg"', `href="${favicon}"`)
+  .replaceAll(homeIcon, homeIconUrl)
   .replace(/<script src="[^"]+" defer><\/script>/, '')
   .replace('</body>', `<script>${script}</script></body>`);
  const headers = `/*\n  Content-Security-Policy: ${csp}\n  X-Content-Type-Options: nosniff\n  Referrer-Policy: no-referrer\n  Permissions-Policy: camera=(), microphone=(), geolocation=()\n/assets/published/*\n  Cache-Control: public, max-age=31536000, immutable\n` + [...externalAssets.values()].map(file=>`/${file}\n  Cache-Control: public, max-age=31536000, immutable\n`).join('');
