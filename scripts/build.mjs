@@ -22,8 +22,8 @@ for (const file of ['cursor-arrow.svg', 'cursor-cross.svg']) {
   const uri = `data:image/svg+xml;base64,${Buffer.from(read(`assets/${file}`)).toString('base64')}`;
   css = css.replaceAll(`assets/${file}`, uri);
 }
-const fontFile = 'assets/fonts/OnulIlmaek-Minburi-Regular.woff2';
-const spineFont = fontFile;
+const fontFile = 'assets/fonts/OnulSamhwagothic-Regular.woff2';
+const spineFont = 'assets/fonts/Transcity-Regular.otf';
 // Versioned assets can be cached without inflating the first HTML response.
 const externalAssets = new Map();
 function assetUrl(file) {
@@ -32,7 +32,7 @@ function assetUrl(file) {
  externalAssets.set(file,target); return target;
 }
 css = css.replaceAll(fontFile, assetUrl(fontFile)).replaceAll(spineFont, assetUrl(spineFont));
-for (const font of ['ChillJinshuSongHeavy','OnulDongdaemun-Black']) {
+for (const font of ['ChillJinshuSongHeavy','Danjo-YearDigits']) {
  const file = `assets/fonts/${font}.woff2`;
  css = css.replaceAll(file, assetUrl(file));
 }
@@ -41,7 +41,7 @@ css = css.replaceAll(grainFile, assetUrl(grainFile));
 const homeIcon = 'assets/icons/horse-home.png';
 const homeIconUrl = assetUrl(homeIcon);
 const graphicAssets = new Map();
-for (const name of ['angle','cross','stroke','loop','marks']) {
+for (const name of ['angle','cross','stroke','loop','marks','triangle','wave']) {
  const file = 'assets/graphics/' + name + '.svg';
  const url = assetUrl(file); graphicAssets.set(file,url); css = css.replaceAll(file,url);
 }

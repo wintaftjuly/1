@@ -4,3 +4,5 @@ Scribble-7.svg: https://drive.google.com/file/d/1C-3_cP6x4hiHaIAQWVBio4Py9MFdM72
 Scribble-47.svg: https://drive.google.com/file/d/16Qa4UXaSYCpM7Wvfo5CwsmPpwhoXkuAi/view
 Scribble-50.svg: https://drive.google.com/file/d/1EUrf0WUDrr4ShqZjzVydVRKrybGVoKNb/view
 Scribble-42.svg: https://drive.google.com/file/d/1Vfjz2PtR9WJQXK1USJI_Cgqk9O_PqmX9/view
+Scribble-25.svg: https://drive.google.com/file/d/1aEo_mrCjpjCJAFztK8Fz58670-4-osP0/view
+Scribble-34.svg: https://drive.google.com/file/d/1d9pYNxuIiRjlUvWAv8lz5Tpq7MScX9cc/view
