@@ -36,10 +36,6 @@ for (const font of ['PretendardVariable','ChillJinshuSongHeavy','OnulGoraesil-Ex
  const file = `assets/fonts/${font}.woff2`;
  css = css.replaceAll(file, assetUrl(file));
 }
-for (const name of ['paper-card','paper-quote','paper-strip','paper-grain']) {
- const file = 'assets/textures/' + name + '.webp';
- css = css.replaceAll(file, assetUrl(file));
-}
 const cursorData = file => `data:image/svg+xml;base64,${Buffer.from(read(file)).toString('base64')}`;
 const cursors = {
   arrow: 'assets/cursors/left_ptr.svg',
