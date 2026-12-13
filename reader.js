@@ -7,9 +7,24 @@ function el(tag,cls,text){
  return node;
 }
 const reader=$('#book-reader'),content=$('.reader-content'),back=$('.reader-back');
+const bodyPanel=$('.reader-body'),header=$('.reader-top');
 const finished=$('#reader-date');
 const stack=[];
 let current,request;
+content.addEventListener('scroll',()=>reader.classList.toggle('reading',content.scrollTop>30),{passive:true});
+// A short column can stay in view while its longer neighbour scrolls.
+const pins=new ResizeObserver(()=>{
+ for(const side of bodyPanel.querySelectorAll('.reading-spread section')){
+  side.classList.toggle('pinned',side.offsetHeight+52<=content.clientHeight);
+ }
+});
+function watchColumns(){
+ pins.disconnect();
+ const sides=bodyPanel.querySelectorAll('.reading-spread section');
+ if(!sides.length)return;
+ pins.observe(content);
+ for(const side of sides)pins.observe(side);
+}
 function tags(cls,values){
  const line=el('span',cls);
  const passive=cls==='row-category';
@@ -47,33 +62,44 @@ function inline(node,text,depth=0){
  }
  node.append(text.slice(start));
 }
-function write(page){
- const article=el('article','reader-text');
+function splitReading(body){
+ const intro=[],sections=[];
+ let blocks=intro;
+ for(const block of body.split(/\n{2,}/)){
+  if(!block.trim())continue;
+  const title=block.match(/^#{1,3} (Review|Transcription|필사)\s*$/i);
+  if(!title){blocks.push(block);continue;}
+  blocks=[];
+  sections.push({kind:title[1].toLowerCase()==='review'?'review':'transcription',blocks});
+ }
+ return {intro,sections:sections.filter(s=>s.blocks.some(b=>b!=='---'))};
+}
+function renderBlocks(article,blocks,page,showFolios){
+ let group;
  const child=(sub)=>{
   const button=el('button','reader-child',sub.title);
   button.type='button';
   button.onclick=()=>{
-   stack.push({title:$('#reader-name').textContent,nodes:[...content.childNodes],pos:content.scrollTop,button});
+   stack.push({title:$('#reader-name').textContent,nodes:[...bodyPanel.childNodes],pos:content.scrollTop,button});
    $('#reader-name').textContent=sub.title;back.hidden=false;
-   content.replaceChildren(write(sub));content.scrollTop=0;content.focus({preventScroll:true});
+   header.classList.add('subpage');
+   bodyPanel.replaceChildren(write(sub));watchColumns();content.scrollTop=0;content.focus({preventScroll:true});
   };
   article.append(button);
  };
- for(const block of page.body.split(/\n{2,}/)){
-  const s=block;
-  if(!s.trim())continue;
+ for(const s of blocks){
   const index=s.match(/^\[\[child:(\d+)\]\]$/);
-  if(index){child(page.children[Number(index[1])]);continue;}
-  if(s==='---'){article.append(el('hr'));continue;}
+  if(index){group=null;child(page.children[Number(index[1])]);continue;}
+  if(s==='---'){group=null;article.append(el('hr'));continue;}
   const heading=s.match(/^(#{1,3}) (.+)$/);
   if(heading){
+   group=null;
    const title=el(heading[1].length===1?'h3':'h4');
    inline(title,heading[2]);
-   const section=title.textContent.trim().toLowerCase();
-   if(section==='review'||section==='transcription')title.dataset.section=section;
    article.append(title);continue;
   }
   if(/^([-*] |\d+\. )/.test(s)&&s.split('\n').every(line=>/^([-*] |\d+\. )/.test(line))){
+   group=null;
    const list=el(/^\d/.test(s)?'ol':'ul');
    for(const item of s.split('\n')){
     const li=el('li');inline(li,item.replace(/^([-*] |\d+\. )/,''));list.append(li);
@@ -83,22 +109,59 @@ function write(page){
   const quote=s.startsWith('> ');
   const p=el(quote?'blockquote':'p');
   // Keep the original indentation. A citation can also precede a soft line break.
-  const passage=quote?s.replace(/^> /gm,''):s;
+  let passage=quote?s.replace(/^> /gm,''):s;
+  const folio=showFolios&&passage.match(/\s*[(（]([\d,~–— -]+)\s*쪽\s*[)）]\s*$/u);
+  if(folio)passage=passage.slice(0,folio.index);
   inline(p,passage.replace(/(\d[ \t]*쪽[ \t]*[)）](?:==|__|\*\*|~~)*[ \t]*)\n(?=[^\n])/gu,'$1\n\n'));
   if(/\d\s*쪽\s*[)）]\s*$/u.test(p.textContent))p.className='page-end';
-  article.append(p);
+  if(!showFolios){article.append(p);continue;}
+  if(!group){group=el('div','passage');article.append(group);}
+  if(passage.trim())group.append(p);
+  if(folio){
+   group.append(el('div','folio',folio[1].trim()+'쪽'));
+   group=null;
+  }
  }
+}
+function write(page){
+ const article=el('article','reader-text');
+ const {intro,sections}=splitReading(page.body);
+ if(intro.length){
+  const lead=el('div','reading-single');
+  renderBlocks(lead,intro,page,!!stack.length);
+  article.append(lead);
+ }
+ if(!sections.length)return article;
+ const pair=sections.length===2&&sections[0].kind!==sections[1].kind;
+ const layout=el('div',pair?'reading-spread':'reading-single');
+ if(pair)sections.sort((a,b)=>a.kind==='review'?-1:1);
+ for(const {kind,blocks} of sections){
+  const section=el('section',kind);
+  section.append(el('h3','section-title',kind==='review'?'Review':'Transcription'));
+  renderBlocks(section,blocks,page,kind==='transcription');
+  layout.append(section);
+ }
+ article.append(layout);
  return article;
 }
 function metaPanel({book,meta}){
- const box=el('div','reader-meta'),labels=el('div');
+ const labels=$('.reader-meta');
+ labels.replaceChildren();
+ header.classList.remove('subpage');
+ header.querySelector('.reader-binding')?.remove();
  if(book.cover){
+  const binding=el('div','reader-binding');
   const img=el('img','reader-cover');img.alt='';img.referrerPolicy='no-referrer';
-  largeCover(img,book,()=>img.remove());box.append(img);
+  binding.append(img);header.prepend(binding);
+  largeCover(img,book,()=>binding.remove());
  }
- if(book.author)labels.append(el('p','reader-author',book.author));
+ const author=el('p','reader-author',book.author);
+ if(book.recommended){
+  const star=el('span','shelf-star recommended');
+  star.setAttribute('role','img');star.setAttribute('aria-label','추천');author.append(star);
+ }
+ if(book.author||book.recommended)labels.append(author);
  if(meta.categories.length)labels.append(tags('reader-category',meta.categories));
- box.append(labels);return box;
 }
 async function show(row){
  current=row;
@@ -110,18 +173,18 @@ async function show(row){
  finished.querySelector('span').textContent=meta.finishedOn.replaceAll('-','.');
  finished.setAttribute('aria-label',meta.finishedOn+' 완독');
  finished.hidden=false;
- content.replaceChildren(metaPanel(row));
+ bodyPanel.replaceChildren();metaPanel(row);
  if(!reader.open)reader.showModal();
  content.scrollTop=0;
  if(!meta.note)return;
  const placeholder=el('p','reader-status','불러오는 중…');
- placeholder.setAttribute('role','status');content.append(placeholder);
+ placeholder.setAttribute('role','status');bodyPanel.append(placeholder);
  const timeout=setTimeout(()=>controller.abort(),18000);
  try{
   const response=await fetch('notes/'+meta.note+'.json',{signal:controller.signal});
   if(!response.ok)throw Error('Missing entry');
   const page=await response.json();
-  if(request===controller&&reader.open)placeholder.replaceWith(write(page));
+  if(request===controller&&reader.open){placeholder.replaceWith(write(page));watchColumns();}
  }catch{
   if(request!==controller||!reader.open)return;
   const retry=el('button','reader-child','다시 불러오기');
@@ -131,13 +194,14 @@ async function show(row){
 back.onclick=()=>{
  const parent=stack.pop();if(!parent)return;
  $('#reader-name').textContent=parent.title;back.hidden=!stack.length;
- content.replaceChildren(...parent.nodes);content.scrollTop=parent.pos;
+ header.classList.toggle('subpage',!!stack.length);
+ bodyPanel.replaceChildren(...parent.nodes);watchColumns();content.scrollTop=parent.pos;
  parent.button.focus({preventScroll:true});
 };
 $('.reader-close').onclick=()=>reader.close();
 reader.addEventListener('close',()=>{
  request?.abort();request=null;stack.length=0;
- content.replaceChildren();
+ pins.disconnect();reader.classList.remove('reading');bodyPanel.replaceChildren();
  current?.link.focus({preventScroll:true});
 });
 reader.addEventListener('click',event=>{

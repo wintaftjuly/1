@@ -34,22 +34,29 @@
   </div>
  </main>
  <dialog id="book-reader" aria-labelledby="reader-name">
+  <button type="button" class="reader-close" aria-label="닫기" autofocus>
+   <svg aria-hidden="true" viewBox="0 0 18 18"><path d="M2 2l14 14M16 2 2 16"/></svg>
+  </button>
+  <div class="reader-content" tabindex="0">
   <div class="reader-top">
    <button class="reader-back" type="button" aria-label="윗글로 돌아가기" hidden>
     <svg aria-hidden="true" viewBox="0 0 18 18"><path d="M9 2L2 9l7 7M2 9H17"/></svg>
    </button>
-   <h2 id="reader-name"></h2>
-   <time id="reader-date" hidden>
-    <svg aria-hidden="true" viewBox="0 0 20 16" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round">
-     <path d="M10 3.1Q6.6.7 1 1.7v11.1q5.6-1 9 1.5 3.4-2.5 9-1.5V1.7Q13.4.7 10 3.1Zm0 0v11.2"/>
-    </svg>
-    <span></span>
-   </time>
-   <button type="button" class="reader-close" aria-label="닫기" autofocus>
-    <svg aria-hidden="true" viewBox="0 0 18 18"><path d="M2 2l14 14M16 2 2 16"/></svg>
-   </button>
+   <div class="reader-info">
+    <div class="reader-title">
+     <h2 id="reader-name"></h2>
+     <time id="reader-date" hidden>
+      <svg aria-hidden="true" viewBox="0 0 20 16" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round">
+       <path d="M10 3.1Q6.6.7 1 1.7v11.1q5.6-1 9 1.5 3.4-2.5 9-1.5V1.7Q13.4.7 10 3.1Zm0 0v11.2"/>
+      </svg>
+      <span></span>
+     </time>
+    </div>
+    <div class="reader-meta"></div>
+   </div>
   </div>
-  <div class="reader-content" tabindex="0"></div>
+  <div class="reader-body"></div>
+  </div>
  </dialog>
  <script src="READER_SCRIPT" defer></script>
 </body>

@@ -134,17 +134,15 @@ for(const [role,labels] of Object.entries(lettering)){
   delete art.src;
  }
 }
-const titleArt=JSON.parse(read('assets/print/books-heading.json'));
-printCss+='.shelf-heading{--print-art:url("'+titleArt.src+'");--print-width:'+titleArt.w+';--print-height:'+titleArt.h+'}';
 const printFile=stylesheet('artwork',printCss);
 const shelfButton=`
-  <button type="button" class="shelf-open" aria-label="최근 읽은 책 전체 보기" aria-haspopup="dialog" aria-controls="bookshelf" title="최근 읽은 책">
+  <button type="button" class="shelf-open" aria-label="Books 전체 보기" aria-haspopup="dialog" aria-controls="bookshelf" title="Books">
    <svg viewBox="0 0 16 14" aria-hidden="true" focusable="false"><path fill="currentColor" d="M0 0h16v2H0zM2 5h12v2H2zM4 9h8l-4 5z"/></svg>
   </button>`;
 const shelfDialog=`
 <dialog id="bookshelf" aria-labelledby="shelf-title" data-source="${shelfFile}">
  <div class="shelf-top">
-  <h2 id="shelf-title"><span class="print-text">최근 읽은 책</span><span aria-hidden="true" class="print-ink shelf-heading"></span></h2>
+  <h2 id="shelf-title">Books</h2>
   <div class="shelf-tools">
    <input id="shelf-search" type="search" aria-label="제목 또는 작가 검색" autocomplete="off" hidden>
    <button type="button" class="shelf-find" aria-expanded="false" aria-controls="shelf-search" aria-label="책 검색">
@@ -162,7 +160,7 @@ const shelfDialog=`
  </div>
 </dialog>`;
 const readingList = recentBooks.length ? `
- <section class="recent-books" aria-label="최근 완독한 책">
+ <section class="recent-books" aria-label="Books">
   <ol role="list">${bookRows}</ol>
   <!-- shelf-toggle -->
  </section>` : '';
