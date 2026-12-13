@@ -68,6 +68,8 @@ function write(page){
   if(heading){
    const title=el(heading[1].length===1?'h3':'h4');
    inline(title,heading[2]);
+   const section=title.textContent.trim().toLowerCase();
+   if(section==='review'||section==='transcription')title.dataset.section=section;
    article.append(title);continue;
   }
   if(/^([-*] |\d+\. )/.test(s)&&s.split('\n').every(line=>/^([-*] |\d+\. )/.test(line))){

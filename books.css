@@ -242,6 +242,10 @@
 .reader-text :is(h3,h4) {line-height:1.5;margin:1.65em 0 .6em;letter-spacing:-.025em;}
 .reader-text h3 {font-size:1.2em;}
 .reader-text h4 {font-size:1.05em;}
+.reader-text > [data-section] {padding-top:1.5em;padding-top:1lh;}
+.reader-text > [data-section="review"] ~ [data-section="transcription"]:not(hr + *) {
+  border-top:1px solid #a51d2340;
+}
 .reader-text p {margin:0 0 1em;}
 .reader-text :is(p,blockquote,li) {white-space:pre-wrap;tab-size:2;}
 .reader-text mark {
