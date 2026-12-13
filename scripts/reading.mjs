@@ -12,10 +12,13 @@ function validate(page,depth=0){
 }
 export function readingIndex(rows,read,emit){
  return rows.map(book=>{
-  const {categories,reading}=book;
+  const {categories,reading,finishedOn}=book;
   if(!Array.isArray(categories)||categories.some(c=>!safe(c)||c.length>60||!c.trim()))throw Error('Invalid book category');
+  if(typeof finishedOn!=='string'||!/^\d{4}-\d\d-\d\d$/.test(finishedOn)||
+     !Number.isFinite(Date.parse(finishedOn))||new Date(finishedOn).toISOString().slice(0,10)!==finishedOn)
+    throw Error('Invalid completion day');
   if(!Array.isArray(reading))throw Error('Missing reading data');
-  if(!reading.length)return {categories,note:null};
+  if(!reading.length)return {categories,finishedOn,note:null};
   const packed=reading.map(id=>{
    if(!/^[a-f0-9]{24}$/.test(id))throw Error('Invalid reading source');
    const contents=read('assets/reading/'+id+'.txt').trim();
@@ -28,6 +31,6 @@ export function readingIndex(rows,read,emit){
   validate(page);
   const json=JSON.stringify(page),note=digest(json);
   emit('notes/'+note+'.json',json);
-  return {categories,note};
+  return {categories,finishedOn,note};
  });
 }

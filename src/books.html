@@ -6,14 +6,14 @@
  <meta name="referrer" content="no-referrer">
  <meta name="robots" content="noindex,nofollow">
  <meta name="theme-color" content="#eae5db">
- <title>최근 읽은 책</title>
+ <title>Books</title>
  <link rel="icon" type="image/png" href="BOOK_ICON">
  <!-- styles -->
 </head>
 <body>
  <main id="bookshelf" aria-labelledby="shelf-title" data-source="../SHELF_FILE">
   <div class="shelf-top">
-   <h1 id="shelf-title">최근 읽은 책</h1>
+   <h1 id="shelf-title">Books</h1>
    <div class="shelf-tools">
     <label class="book-categories">
      <select id="book-category" aria-label="책 분류"><option value="">전체</option></select>
@@ -39,6 +39,12 @@
     <svg aria-hidden="true" viewBox="0 0 18 18"><path d="M9 2L2 9l7 7M2 9H17"/></svg>
    </button>
    <h2 id="reader-name"></h2>
+   <time id="reader-date" hidden>
+    <svg aria-hidden="true" viewBox="0 0 16 19" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linejoin="round" stroke-linecap="round">
+     <path d="M2 1.5h12v16l-6-4-6 4z"/><path d="m5 7.4 2 2 4-4"/>
+    </svg>
+    <span></span>
+   </time>
    <button type="button" class="reader-close" aria-label="닫기" autofocus>
     <svg aria-hidden="true" viewBox="0 0 18 18"><path d="M2 2l14 14M16 2 2 16"/></svg>
    </button>

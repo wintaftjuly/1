@@ -192,15 +192,17 @@
 }
 #book-reader::backdrop {background:#1a1a1a8c;backdrop-filter:blur(3px);}
 .reader-top {
+  --title-size:clamp(22.8px,3.6vw,28.8px);
   display:flex;
-  align-items:center;
+  align-items:flex-start;
   gap:12px;
   padding:20px calc(var(--inset) - 13px) 15px var(--inset);
 }
 #reader-name {
-  margin:0;
+  min-width:0;
+  margin:calc((44px - var(--title-size) * 1.42) / 2) 0;
   color:var(--red-ink);
-  font-size:clamp(19px,3vw,24px);
+  font-size:var(--title-size);
   line-height:1.42;
   letter-spacing:-.035em;
   word-break:keep-all;
@@ -218,6 +220,17 @@
 .reader-back {margin-left:-13px;}
 .reader-close {margin-left:auto;}
 .reader-top svg {width:17px;height:17px;stroke:currentColor;stroke-width:2;fill:none;}
+.reader-back:not([hidden]) ~ #reader-date {display:none;}
+#reader-date:not([hidden]) {
+  flex:none;display:flex;align-items:center;justify-content:flex-end;
+  height:44px;white-space:nowrap;gap:6px;margin-left:auto;color:#1a1a1a;
+}
+#reader-date span {
+  font:400 13px/1 ArchiveHandle,ArchiveText,sans-serif!important;
+  letter-spacing:.035em;font-variant-numeric:tabular-nums;
+}
+#reader-date svg {width:13px;height:16px;stroke-width:1.35;}
+.reader-back[hidden] ~ .reader-close {margin-left:0;}
 #book-reader button:is(:hover,:focus-visible) {color:var(--oxide);outline:none;}
 #book-reader button:focus-visible {text-decoration:underline;text-underline-offset:4px;}
 .reader-content {
@@ -242,6 +255,8 @@
 .reader-text :is(h3,h4) {line-height:1.5;margin:1.65em 0 .6em;letter-spacing:-.025em;}
 .reader-text h3 {font-size:1.2em;}
 .reader-text h4 {font-size:1.05em;}
+.reader-text h3[data-section] {font-size:1.44em;}
+.reader-text h4[data-section] {font-size:1.26em;}
 .reader-text > [data-section] {padding-top:1.5em;padding-top:1lh;}
 .reader-text > [data-section="review"] ~ [data-section="transcription"]:not(hr + *) {
   border-top:1px solid #a51d2340;
@@ -332,7 +347,10 @@
   .row-category .book-word+.book-word {border-left:1px solid #34242124;}
   .book-page .shelf-link .shelf-author {padding-top:1px;}
   #book-reader {width:min(580px,95vw);max-height:93dvh;}
-  .reader-top {padding-block:12px 10px;}
+  .reader-top {padding-block:12px 10px;gap:6px;}
+  #reader-date:not([hidden]) {gap:4px;}
+  #reader-date span {font-size:12px!important;letter-spacing:0;}
+  #reader-date svg {width:11px;height:14px;}
   .reader-meta {margin-bottom:20px;}
   .reader-cover {width:min(32vw,134px);max-height:200px;}
   .font-credit {padding:26px 8px max(12px,env(safe-area-inset-bottom));}

@@ -7,6 +7,7 @@ function el(tag,cls,text){
  return node;
 }
 const reader=$('#book-reader'),content=$('.reader-content'),back=$('.reader-back');
+const finished=$('#reader-date');
 const stack=[];
 let current,request;
 function tags(cls,values){
@@ -105,6 +106,10 @@ async function show(row){
  request?.abort();const controller=request=new AbortController();
  stack.length=0;back.hidden=true;
  $('#reader-name').textContent=book.title;
+ finished.dateTime=meta.finishedOn;
+ finished.querySelector('span').textContent=meta.finishedOn.replaceAll('-','.');
+ finished.setAttribute('aria-label',meta.finishedOn+' 완독');
+ finished.hidden=false;
  content.replaceChildren(metaPanel(row));
  if(!reader.open)reader.showModal();
  content.scrollTop=0;
