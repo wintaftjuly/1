@@ -33,13 +33,15 @@ function tags(cls,values){
  }
  return line;
 }
-function inline(node,text){
+function inline(node,text,depth=0){
  // Render only the few inline formats present in the journal. All other text stays literal.
  let start=0;
- for(const m of text.matchAll(/(\*\*|==|~~|__)(.+?)\1/g)){
+ for(const m of text.matchAll(/(\*\*|==|~~|__)(.+?)\1/gs)){
   node.append(text.slice(start,m.index));
   const part=el({'**':'strong','==':'mark','~~':'s','__':'em'}[m[1]]);
-  part.textContent=m[2];node.append(part);
+  if(depth<3&&/==|\*\*|~~|__/.test(m[2]))inline(part,m[2],depth+1);
+  else part.textContent=m[2];
+  node.append(part);
   start=m.index+m[0].length;
  }
  node.append(text.slice(start));
@@ -76,7 +78,12 @@ function write(page){
    article.append(list);continue;
   }
   const quote=s.startsWith('> ');
-  const p=el(quote?'blockquote':'p');inline(p,quote?s.replace(/^> /gm,''):s);article.append(p);
+  const p=el(quote?'blockquote':'p');
+  // Keep the original indentation. A citation can also precede a soft line break.
+  const passage=quote?s.replace(/^> /gm,''):s;
+  inline(p,passage.replace(/(\d[ \t]*쪽[ \t]*[)）](?:==|__|\*\*|~~)*[ \t]*)\n(?=[^\n])/gu,'$1\n\n'));
+  if(/\d\s*쪽\s*[)）]\s*$/u.test(p.textContent))p.className='page-end';
+  article.append(p);
  }
  return article;
 }

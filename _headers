@@ -157,7 +157,7 @@
   Cache-Control: no-cache
 /books/index.html
   Cache-Control: no-cache
-/books/books.d8ca400cab0d84565eb74c07.css
+/books/books.92efebdc2f9ae73f92e747e2.css
   Cache-Control: public, max-age=31536000, immutable
-/books/reader.506c2b1781598b910fd77e33.js
+/books/reader.027831a0176557c4c716da99.js
   Cache-Control: public, max-age=31536000, immutable
