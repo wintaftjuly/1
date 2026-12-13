@@ -110,7 +110,14 @@ html.public-archive {
 .public-archive .intro-meta .bgm-player button { width: 28px; height: 32px; }
 .public-archive .intro-meta .bgm-player #bgm-time { font-size: 10px; }
 .public-archive .recent-books { grid-column: 1/-1; width: 100%; margin: 0; }
-.public-archive .recent-books ol { font-size: 12px; }
+.public-archive .recent-books ol { font-size:13px; font-weight:400; letter-spacing:-.012em; line-height:1.52; }
+.public-archive .recent-books button.book-link {
+  width:100%; padding:0; border:0; background:none; color:inherit;
+  font:inherit; text-align:left; letter-spacing:inherit;
+}
+.public-archive .recent-books .book-title {position:relative;}
+.public-archive .recent-books .book-author {font-size:12px;}
+.public-archive .recent-books .book-link:is(:hover,:focus-visible) .book-title {text-decoration:none;}
 .public-archive .recent-books .book-link { min-height: 21px; }
 .public-archive .shelf-open {
   display:grid;place-items:center;width:44px;height:32px;
@@ -130,8 +137,7 @@ html.public-archive {
   background-color: currentColor;
   mask: var(--print-art) center / contain no-repeat;
 }
-.public-archive .book-link:is(:hover,:focus-visible) .book-title.printed .print-ink { box-shadow: none; }
-.public-archive .book-link:is(:hover,:focus-visible) .book-title.printed::after {
+.public-archive .book-link:is(:hover,:focus-visible) .book-title::after {
   content: '';position:absolute;left:0;right:0;bottom:-1px;height:1px;background:currentColor;
 }
 .public-archive .book-link .book-author { max-width: 120px; }
@@ -260,7 +266,7 @@ html.public-archive {
   }
   .public-archive .recent-books .book-link {min-height:34px;}
   .public-archive .intro-meta .archive-identity { margin-left:22px; }
-  .public-archive .book-link .book-title .print-ink,.public-archive .book-link .book-author .print-ink {width:calc(var(--print-width)*.93px);}
+  .public-archive .recent-books ol {font-size:14px;}
   .public-archive .intro-meta .bgm-player button {width:30px;}
   .public-archive #years {min-height:50px;padding-block:2px;gap:8px;}
   .year-links {justify-content:space-between;gap:3px;}
@@ -293,7 +299,7 @@ html.public-archive {
 @media(prefers-reduced-motion:reduce){html.public-archive{scroll-behavior:auto}.view-switch button{transition:none}}
 
 /* A single sheet. The cover stays beside the scrolling index on wide screens. */
-html:has(#bookshelf[open]) {overflow:hidden;}
+html:has(#bookshelf[open],#book-reader[open]) {overflow:hidden;}
 #detail .close:focus-visible,#bookshelf .shelf-tools .close:focus-visible {
   outline:none;box-shadow:none;color:var(--oxide);
 }

@@ -41,6 +41,8 @@ function tags(cls,values){
   button.setAttribute('aria-pressed',String(filter.value===word));
   button.onclick=()=>{
    if(reader.open){current=null;reader.close();}
+   const shelf=$('#bookshelf');
+   if(shelf instanceof HTMLDialogElement&&!shelf.open)$('.shelf-open').click();
    filter.value=filter.value===word?'':word;
    filter.dispatchEvent(new Event('change'));
    filter.focus({preventScroll:true});
@@ -181,7 +183,7 @@ async function show(row){
  placeholder.setAttribute('role','status');bodyPanel.append(placeholder);
  const timeout=setTimeout(()=>controller.abort(),18000);
  try{
-  const response=await fetch('notes/'+meta.note+'.json',{signal:controller.signal});
+  const response=await fetch(($('#bookshelf').dataset.notes||'notes/')+meta.note+'.json',{signal:controller.signal});
   if(!response.ok)throw Error('Missing entry');
   const page=await response.json();
   if(request===controller&&reader.open){placeholder.replaceWith(write(page));watchColumns();}
@@ -211,3 +213,6 @@ reader.addEventListener('click',event=>{
 });
 const shelfReader={notes:BOOK_NOTES,show,tags};
 setupShelf(shelfReader);
+document.querySelectorAll('.recent-books button.book-link').forEach((link,index)=>{
+ link.onclick=()=>show({book:RECENT_BOOKS[index],meta:BOOK_NOTES[index],link});
+});

@@ -103,26 +103,13 @@ for(const file of readdirSync(resolve(root,'assets/print/shelf')).sort()){
 }
 const shelfRows=JSON.parse(read('recent-books.json'));
 const shelf=assembleShelf(shelfRows,prints,(file,bytes)=>shelfAssets.set(file,bytes));
-const shelfData=encode(shelf);
-const shelfFile='shelf.'+digest(shelfData)+'.json';
-shelfAssets.set(shelfFile,shelfData);
-// The standalone shelf uses live text, so it does not need the archive's printed labels.
+// Home and standalone readers share one text index and one set of notes.
 const textShelf=encode(shelf.map(({title,author,cover,recommended})=>({title,author,cover,recommended})));
 const textFile='shelf.'+digest(textShelf)+'.json';
 shelfAssets.set(textFile,textShelf);
 const recentBooks=topBooks(shelf);
-const bookRows = recentBooks.map(bookRow).join('');
 const lettering = JSON.parse(read('assets/print/years.json'));
 lettering.mobileYear=JSON.parse(read('assets/print/mobile-years.json'));
-for (const key of ['title','author']) {
- lettering[key] = recentBooks.map(book => {
-  const print = book[key+'Art'];
-  if (!print) return null;
-  if (!Number.isInteger(print.w) || print.w < 1 || print.w > 400 || print.h !== 16 ||
-      typeof print.src !== 'string' || print.src.length > 80000 || !/^data:image\/png;base64,iVBORw0KGgo[A-Za-z0-9+/=]+$/.test(print.src)) throw Error('Invalid book artwork');
-  return print;
- });
-}
 // Keep complete lettering artwork cacheable outside of the initial HTML.
 let printCss='.public-archive .print-text{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}\n';
 for(const [role,labels] of Object.entries(lettering)){
@@ -139,35 +126,25 @@ const shelfButton=`
   <button type="button" class="shelf-open" aria-label="Books 전체 보기" aria-haspopup="dialog" aria-controls="bookshelf" title="Books">
    <svg viewBox="0 0 16 14" aria-hidden="true" focusable="false"><path fill="currentColor" d="M0 0h16v2H0zM2 5h12v2H2zM4 9h8l-4 5z"/></svg>
   </button>`;
-const shelfDialog=`
-<dialog id="bookshelf" aria-labelledby="shelf-title" data-source="${shelfFile}">
- <div class="shelf-top">
-  <h2 id="shelf-title">Books</h2>
-  <div class="shelf-tools">
-   <input id="shelf-search" type="search" aria-label="제목 또는 작가 검색" autocomplete="off" hidden>
-   <button type="button" class="shelf-find" aria-expanded="false" aria-controls="shelf-search" aria-label="책 검색">
-    <svg aria-hidden="true" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2"><circle cx="7.3" cy="7.3" r="5.5"/><path d="m11.3 11.3 5.3 5.3"/></svg>
-   </button>
-   <button type="button" class="close" autofocus aria-label="닫기"><svg aria-hidden="true" viewBox="0 0 18 18" stroke="currentColor" stroke-width="2"><path d="M2 2l14 14M16 2 2 16"/></svg></button>
-  </div>
- </div>
- <div class="shelf-body">
-  <div class="shelf-preview" aria-hidden="true"></div>
-  <div class="shelf-scroll">
-   <p class="shelf-status" role="status"></p>
-   <ol class="shelf-list" role="list"></ol>
-  </div>
- </div>
-</dialog>`;
-const readingList = recentBooks.length ? `
+const booksTemplate=read('src/books.html');
+const shelfClose=`<button type="button" class="close" autofocus aria-label="책장 닫기"><svg aria-hidden="true" viewBox="0 0 18 18" stroke="currentColor" stroke-width="2"><path d="M2 2l14 14M16 2 2 16"/></svg></button>`;
+// Reuse both views without loading a second page or changing the archive URL.
+const shelfDialog='<div class="book-page">'+booksTemplate.split('<body>')[1].split('<script')[0]
+ .replace('<main id="bookshelf"', '<dialog id="bookshelf" data-notes="books/notes/"')
+ .replace('../SHELF_FILE',textFile)
+ .replace('<h1 id="shelf-title">Books</h1>','<h2 id="shelf-title">Books</h2>')
+ .replace('</button>', '</button>'+shelfClose)
+ .replace('</main>','</dialog>')+'</div>';
+const readingList = popup => recentBooks.length ? `
  <section class="recent-books" aria-label="Books">
-  <ol role="list">${bookRows}</ol>
-  <!-- shelf-toggle -->
+  <ol role="list">${recentBooks.map(book=>bookRow(book,popup)).join('')}</ol>
+  ${popup?shelfButton:''}
  </section>` : '';
-const editorTemplate = read('src/index.html').replace('<!-- recent-books -->', () => readingList);
+const archiveTemplate = read('src/index.html');
+const editorTemplate = archiveTemplate.replace('<!-- recent-books -->', () => readingList(false));
 const publicCopy = {...JSON.parse(read('settings.json')),titleLead:'',titleAccent:'',managerTitle:''};
-let publicTemplate = editorTemplate
- .replace('<!-- shelf-toggle -->',()=>shelfButton)
+let publicTemplate = archiveTemplate
+ .replace('<!-- recent-books -->',()=>readingList(true))
  .replace('<dialog id="detail">',()=>shelfDialog+'\n<dialog id="detail">')
  .replace(/(<(?:span|em) data-copy="(?:titleLead|titleAccent)">)[^<]*/g,'$1')
  .replace('assets/audio/bgm.mp3',assetUrl('assets/audio/bgm-stream.mp3'))
@@ -181,7 +158,7 @@ const cursorStart = publicTemplate.indexOf('<div id="cursor"');
 publicTemplate = publicTemplate.slice(0, toolbarStart) + publicTemplate.slice(cursorStart);
 let reader = `const BUNDLED_CURSORS=${encode(cursors)};\nconst BUNDLED_PORTRAITS={};\nconst BUNDLED_ARCHIVE=[];\nconst BUNDLED_COPY=${encode(publicCopy)};\n${publishedLoader}\n${galleryLayout}\n${mediaValidation}\n${read('public.js')}\n${read('showcase.js')}\n${read('audio.js')}\n${read('spine.js')}\n${read('cursor.js')}`;
 reader = `const PUBLIC_FONT_URL=${encode(externalAssets.get(fontFile))};\n${read('shared/mobile-font.mjs').replaceAll('export function ','function ')}\n${read('shared/scroll-images.mjs').replaceAll('export function ','function ')}\nconst BUNDLED_TAPES=${encode(tapes)};\n${reader}`;
-reader = ('const LETTERING='+encode(lettering)+',PRINT_MARKS='+encode(printMarks)+';\n'+read('shelf.js')+'\n'+reader).replaceAll('</script', '<\\/script');
+reader = ('const LETTERING='+encode(lettering)+',PRINT_MARKS='+encode(printMarks)+';\n'+reader).replaceAll('</script', '<\\/script');
 function compile(template, script, compiledCss=css) {
  const isReader=template.includes('public-archive');
  const sheet=stylesheet(isReader?'archive':'editor',compiledCss);
@@ -205,7 +182,7 @@ function outputDirectory(name, bundle) {
  writeFileSync(resolve(output, 'index.html'), bundle.html); writeFileSync(resolve(output, '_headers'), bundle.headers);
  for(const file of bundle.sheets)writeFileSync(resolve(output,file),generated.get(file));
  for(const [file,bytes] of shelfAssets){
-  if(name==='dist-admin'&&(file===shelfFile||file===textFile))continue;
+  if(name==='dist-admin'&&file===textFile)continue;
   mkdirSync(resolve(output,file,'..'),{recursive:true});
   writeFileSync(resolve(output,file),bytes);
  }
@@ -222,17 +199,19 @@ function outputDirectory(name, bundle) {
 css=css.replace(/\/\*[\s\S]*?\*\//g,'').replace(/[\r\n\t]+/g,'').replace(/ {2,}/g,' ');
 const publicCss=css.replace(/@font-face\{font-family:'ArchiveText'[^}]*\}/g,face=>`@media not all and (pointer:coarse){${face}}`);
 const booksDisplay=assetUrl('assets/fonts/OnulGoraesil-ExtraBold.woff2');
-const publicBundle = compile(publicTemplate, reader,publicCss), editorBundle = compile(editorTemplate, app);
-// This preview is separate from both the character archive and the editor.
 const bookAssets=new Map();
 const notes=readingIndex(shelfRows,read,(file,bytes)=>bookAssets.set(file,bytes));
-const js='const BOOK_NOTES='+encode(notes)+';\n'+read('shelf.js')+'\n'+read('reader.js');
+const js='const BOOK_NOTES='+encode(notes)+';\nconst RECENT_BOOKS='+encode(JSON.parse(textShelf).slice(0,5))+';\n'+read('shelf.js')+'\n'+read('reader.js');
 const scriptFile='reader.'+digest(js)+'.js';
 const pageCSS=read('books.css').replace('BOOKS_DISPLAY_FONT','../'+booksDisplay)+'\n@media(pointer:coarse){@font-face{font-family:"ArchiveText";src:url("../'+externalAssets.get(fontFile)+'") format("woff2");font-weight:400;font-display:swap}}';
 const styleFile='books.'+digest(pageCSS)+'.css';
+publicTemplate=publicTemplate
+ .replace('</head>',`<link rel="stylesheet" href="books/${styleFile}"></head>`)
+ .replace('</body>',`<script type="module" src="books/${scriptFile}"></script></body>`);
+const publicBundle = compile(publicTemplate, reader,publicCss), editorBundle = compile(editorTemplate, app);
 const links=['../'+publicBundle.sheets[0],styleFile].map(x=>'<link rel="stylesheet" href="'+x+'">').join('\n ');
 const bookIcon='data:image/png;base64,'+readFileSync(resolve(root,'assets/icons/book-home.png')).toString('base64');
-const page=read('src/books.html').replace('<!-- styles -->',()=>links).replace('BOOK_ICON',bookIcon).replace('SHELF_FILE',textFile).replace('READER_SCRIPT',scriptFile);
+const page=booksTemplate.replace('<!-- styles -->',()=>links).replace('BOOK_ICON',bookIcon).replace('SHELF_FILE',textFile).replace('READER_SCRIPT',scriptFile);
 bookAssets.set(scriptFile,js);
 bookAssets.set(styleFile,pageCSS);
 publicBundle.headers+='/books/\n  Cache-Control: no-cache\n/books/index.html\n  Cache-Control: no-cache\n';

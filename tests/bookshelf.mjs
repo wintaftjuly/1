@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import {readFileSync,existsSync} from 'node:fs';
+import {readFileSync,existsSync,readdirSync} from 'node:fs';
 import {assembleShelf,topBooks,bookKey,digest} from '../scripts/bookshelf.mjs';
 import {publicCover} from '../shared/books.mjs';
 
@@ -10,7 +10,20 @@ const html=read('dist/index.html');
 const file=html.match(/data-source="(shelf\.[0-9a-f]{24}\.json)"/)[1];
 const data=read('dist/'+file);
 assert.equal(file,'shelf.'+digest(data)+'.json');
-const shelf=JSON.parse(data);
+const standalone=read('dist/books/index.html');
+assert(standalone.includes('data-source="../'+file+'"'));
+const script=standalone.match(/src="(reader\.[a-f0-9]+\.js)"/)[1];
+assert(html.includes('type="module" src="books/'+script+'"'));
+assert(html.includes('<dialog id="book-reader"')&&html.includes('data-notes="books/notes/"'));
+assert(!/https?:\/\/books?\.|<iframe|교보문고|class="book-link" target=/.test(html));
+assert.equal((html.match(/<button class="book-link" type="button" aria-haspopup="dialog" aria-controls="book-reader"/g)||[]).length,Math.min(5,books.length));
+const textRows=JSON.parse(data);
+assert.deepEqual(textRows,books.map(({title,author,cover,recommended})=>({title,author,cover,recommended})));
+const js=read('dist/books/'+script);
+assert.deepEqual(JSON.parse(js.match(/^const RECENT_BOOKS=(.+);/m)[1]),textRows.slice(0,5));
+const art={};
+for(const file of readdirSync(new URL('assets/print/shelf/',root)))Object.assign(art,JSON.parse(read('assets/print/shelf/'+file)));
+const shelf=assembleShelf(books,art,()=>{});
 assert.equal(shelf.length,books.length);
 assert.equal((html.match(/class="book-link"/g)||[]).length,Math.min(5,books.length));
 assert(html.includes('aria-controls="bookshelf"')&&html.includes('<h2 id="shelf-title">Books</h2>'));

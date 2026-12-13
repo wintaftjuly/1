@@ -173,6 +173,23 @@
 }
 .book-page .shelf-link:is(:focus-visible,:active) .shelf-name::after {transform:scaleX(1);}
 
+/* The archive uses the same shelf inside a native dialog. */
+.book-page dialog#bookshelf:not([open]) {display:none;}
+.book-page dialog#bookshelf {
+  width:min(984px,94vw);
+  height:min(900px,89dvh);
+  background:var(--paper);
+}
+.book-page dialog#bookshelf .shelf-top {padding-block:18px 14px;}
+.book-page dialog#bookshelf .shelf-tools {margin-right:-6px;}
+.book-page dialog#bookshelf::backdrop {background:#1a1a1a8c;backdrop-filter:blur(3px);}
+@media (max-width:740px),(pointer:coarse) {
+  .book-page dialog#bookshelf {width:min(580px,96vw);height:94dvh;}
+  .book-page dialog#bookshelf .shelf-top {padding-block:8px;}
+  .book-page dialog#bookshelf .shelf-top:has(#shelf-search:not([hidden])) {padding-bottom:56px;}
+  .book-page dialog#bookshelf .shelf-tools {margin-right:0;}
+}
+
 /* The book opens as a spread. Only the reading surface scrolls. */
 #book-reader {
   width:min(964px,94vw);

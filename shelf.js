@@ -18,23 +18,9 @@ function setupShelf(reader){
  const category=$('#book-category');
  let rows=[],current=null,pending=false;
  const normalize=s=>s.normalize('NFC').toLowerCase().replace(/\s+/g,'');
- function label(name,text,lines){
-  if(reader)return el('span',name,text);
-  const field=el('span',name);
-  field.append(el('span','print-text',text));
-  for(const [width,png] of lines){
-   const ink=el('span','print-ink');
-   ink.setAttribute('aria-hidden','true');
-   ink.style.setProperty('--print-width',width);
-   ink.style.setProperty('--print-height',16);
-   ink.style.setProperty('--print-art','url("data:image/png;base64,'+png+'")');
-   field.append(ink);
-  }
-  return field;
- }
  let raf=0;
  function follow(){
-  if(!reader||narrow.matches||!current||raf)return;
+  if(narrow.matches||!current||raf)return;
   raf=requestAnimationFrame(()=>{
    raf=0;
    if(!current||narrow.matches)return;
@@ -45,10 +31,8 @@ function setupShelf(reader){
    preview.style.transform='translateY('+Math.round(y)+'px)';
   });
  }
- if(reader){
-  scroll.addEventListener('scroll',follow,{passive:true});
-  window.addEventListener('resize',follow);
- }
+ scroll.addEventListener('scroll',follow,{passive:true});
+ window.addEventListener('resize',follow);
  function select(row){
   if(current===row)return;
   current?.link.classList.remove('is-preview');
@@ -60,7 +44,7 @@ function setupShelf(reader){
    if(current!==row||narrow.matches)return;
    preview.replaceChildren();
    if(img)preview.append(img);
-   if(reader)preview.append(reader.tags('cover-category',row.meta.categories));
+   preview.append(reader.tags('cover-category',row.meta.categories));
    follow();
   };
   if(row.book.cover){
@@ -71,23 +55,19 @@ function setupShelf(reader){
   }else showCover(null);
  }
  function makeRow(book,index){
-  const li=el('li'),link=el(reader?'button':'a','shelf-link');
+  const li=el('li'),link=el('button','shelf-link');
   if(book.cover)book.cover=new URL(book.cover,new URL(dialog.dataset.source,location.href)).href;
-  const meta=reader?.notes[index];
+  const meta=reader.notes[index];
   const row={book,li,link,meta,terms:normalize(book.title+' '+book.author)};
-  if(reader){
-   link.type='button';
-   link.setAttribute('aria-haspopup','dialog');
-   link.addEventListener('click',()=>{select(row);reader.show(row);});
-  }else{
-   link.href=book.href;link.target='_blank';link.rel='noopener noreferrer';
-  }
-  link.setAttribute('aria-label',[book.title,book.author,book.recommended?'추천':'',reader?meta.categories.join(', '):'교보문고 새 창'].filter(Boolean).join(', '));
+  link.type='button';
+  link.setAttribute('aria-haspopup','dialog');
+  link.addEventListener('click',()=>{select(row);reader.show(row);});
+  link.setAttribute('aria-label',[book.title,book.author,book.recommended?'추천':'',meta.categories.join(', ')].filter(Boolean).join(', '));
   const thumb=el('span','shelf-thumb'),mark=el('span','shelf-star');
   thumb.setAttribute('aria-hidden','true');mark.setAttribute('aria-hidden','true');
   if(book.recommended)mark.classList.add('recommended');
-  link.append(thumb,mark,label('shelf-name',book.title,book.t),label('shelf-author',book.author,book.a));
-  if(reader)link.append(reader.tags('row-category',meta.categories));
+  link.append(thumb,mark,el('span','shelf-name',book.title),el('span','shelf-author',book.author));
+  link.append(reader.tags('row-category',meta.categories));
   link.onpointerenter=e=>{if(e.pointerType!=='touch')select(row);};
   link.onfocus=()=>select(row);
   li.append(link);
@@ -123,7 +103,7 @@ function setupShelf(reader){
    const response=await fetch(dialog.dataset.source,{signal:AbortSignal.timeout(18000)});
    if(!response.ok)throw Error('Missing shelf');
    const data=await response.json();
-   if(!Array.isArray(data)||!data.length||(reader&&reader.notes.length!==data.length))throw Error('Empty shelf');
+   if(!Array.isArray(data)||!data.length||reader.notes.length!==data.length)throw Error('Empty shelf');
    const next=data.map(makeRow);
    list.replaceChildren(...next.map(row=>row.li));rows=next;
    thumbnails();filter();
@@ -137,15 +117,14 @@ function setupShelf(reader){
   if(show)input.focus();
   else{input.value='';filter();}
  }
- if(reader){
-  const categories=[...new Set(reader.notes.flatMap(note=>note.categories))].sort((a,b)=>a.localeCompare(b,'ko'));
-  for(const value of categories)category.add(new Option(value,value));
-  category.onchange=()=>{select(null);filter();};
-  load();
- }else{
+ const categories=[...new Set(reader.notes.flatMap(note=>note.categories))].sort((a,b)=>a.localeCompare(b,'ko'));
+ for(const value of categories)category.add(new Option(value,value));
+ category.onchange=()=>{select(null);filter();};
+ if(!open)load();
+ else{
   open.onclick=()=>{
-   dialog.showModal();scroll.scrollTop=0;
-   if(!rows.length)load();else select(rows[0]);
+   dialog.showModal();
+   if(!rows.length)load();else filter();
   };
   close.onclick=()=>dialog.close();
   dialog.addEventListener('click',e=>{
@@ -153,13 +132,13 @@ function setupShelf(reader){
    const box=dialog.getBoundingClientRect();
    if(e.clientX<box.left||e.clientX>box.right||e.clientY<box.top||e.clientY>box.bottom)dialog.close();
   });
-  dialog.addEventListener('close',()=>{search(false);open.focus({preventScroll:true});});
+  dialog.addEventListener('close',()=>{category.value='';search(false);open.focus({preventScroll:true});});
  }
  find.onclick=()=>search(input.hidden);input.oninput=filter;
  narrow.addEventListener('change',thumbnails);
  dialog.addEventListener('keydown',e=>{
   if(e.target===category)return;
-  if(reader&&e.key==='Escape'&&!input.hidden){e.preventDefault();search(false);find.focus();return;}
+  if(e.key==='Escape'&&!input.hidden){e.preventDefault();search(false);find.focus();return;}
   if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='f'){
    e.preventDefault();search(true);input.select();return;
   }

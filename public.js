@@ -168,18 +168,13 @@ function render() {
  observer={disconnect(){window.removeEventListener('scroll',update);window.removeEventListener('resize',update);cancelAnimationFrame(frame);}};
  applyCopy();schedulePublicFont();prepareScrollImages();update();
 }
-document.querySelectorAll('.recent-books .book-link').forEach((link,i)=>{
- const by=link.querySelector('.book-author'),title=link.querySelector('.book-title');
- if((LETTERING.title[i]?.w||0)+(LETTERING.author[i]?.w||0)<=280){
-  finishedType(title,LETTERING.title[i]);if(by)finishedType(by,LETTERING.author[i]);
- }
+document.querySelectorAll('.recent-books .book-link').forEach(link=>{
  const img=link.querySelector('img');
  if(img){
   if(img.complete&&!img.naturalWidth)img.remove();
   else img.addEventListener('error',()=>img.remove(),{once:true});
  }
 });
-setupShelf();
 $('#detail [data-close]').onclick = () => $('#detail').close();
 $('#detail').addEventListener('click', event => { if (event.target !== $('#detail')) return; const rect = $('#detail').getBoundingClientRect(); if (event.clientX < rect.left || event.clientX > rect.right || event.clientY < rect.top || event.clientY > rect.bottom) $('#detail').close(); });
 let refreshInFlight, imageRefreshAttempted=false;

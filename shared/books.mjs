@@ -56,12 +56,14 @@ export function fromNotion(rows) {
 }
 
 const escape = text => text.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
-export function bookRow(book) {
+export function bookRow(book, popup=false) {
   const {title,author} = book;
   const {src,href,direct} = bookLink(book);
   const label = [title, author, direct ? '교보문고 상세 페이지' : '교보문고 검색', '새 창'].filter(Boolean).join(' · ');
   const img = src ? '<img class="book-cover" src="'+escape(src)+'" alt="" decoding="async" referrerpolicy="no-referrer">' : '';
   const byline = author ? '<span class="book-author">' + escape(author) + '</span>' : '';
+  if (popup) return '<li><button class="book-link" type="button" aria-haspopup="dialog" aria-controls="book-reader">' +
+    img + '<span class="book-title">' + escape(title) + '</span>' + byline + '</button></li>';
   return '<li><a class="book-link" target="_blank" rel="noopener noreferrer" href="'+escape(href)+'" aria-label="'+escape(label)+'">' +
     img + '<span class="book-title">' + escape(title) + '</span>' + byline + '</a></li>';
 }

@@ -24,7 +24,7 @@ for(const item of html.matchAll(/(?:href|src|data-source)="([^"]+)"/g)){
 }
 const js=read('dist/books/'+html.match(/src="(reader\..+?\.js)"/)[1]);
 assert(!/iframe|\.notion\.(site|so)|innerHTML|\.reader-external/.test(js));
-assert(!/meta\.page/.test(js)&&js.includes("reader?'button':'a'"));
+assert(!/meta\.page/.test(js)&&js.includes("el('button','shelf-link')") && !js.includes('교보문고'));
 const index=JSON.parse(js.match(/^const BOOK_NOTES=(.+);/)[1]);
 const books=JSON.parse(read('recent-books.json'));
 assert.deepEqual(index.map(row=>row.finishedOn),books.map(book=>book.finishedOn));

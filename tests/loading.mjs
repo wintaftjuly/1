@@ -12,7 +12,8 @@ for(const directory of ['dist','dist-admin']){
  const headers=readFileSync(resolve(root,directory,'_headers'),'utf8');
  for(const block of [script,css]) assert(headers.includes(createHash('sha256').update(block.replace(/\r\n?/g,'\n')).digest('base64')),'CSP hash must match browser-normalized output');
  const sheets=[...html.matchAll(/<link rel="stylesheet" href="([^"]+)">/g)].map(m=>m[1]);
- assert.equal(sheets.length,directory==='dist'?2:1);
+ assert.equal(sheets.length,directory==='dist'?3:1);
+ if(directory==='dist')assert.match(sheets[2],/^books\/books\.[a-f0-9]{24}\.css$/);
  const styles=sheets.map(file=>{
   const text=readFileSync(resolve(root,directory,file),'utf8');
   assert(file.includes(createHash('sha256').update(text).digest('hex').slice(0,16)));
