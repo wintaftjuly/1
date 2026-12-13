@@ -229,7 +229,7 @@
   font:400 13px/1 ArchiveHandle,ArchiveText,sans-serif!important;
   letter-spacing:.035em;font-variant-numeric:tabular-nums;
 }
-#reader-date svg {width:13px;height:16px;stroke-width:1.35;}
+#reader-date svg {width:17px;height:auto;stroke-width:1.5;}
 .reader-back[hidden] ~ .reader-close {margin-left:0;}
 #book-reader button:is(:hover,:focus-visible) {color:var(--oxide);outline:none;}
 #book-reader button:focus-visible {text-decoration:underline;text-underline-offset:4px;}
@@ -350,7 +350,7 @@
   .reader-top {padding-block:12px 10px;gap:6px;}
   #reader-date:not([hidden]) {gap:4px;}
   #reader-date span {font-size:12px!important;letter-spacing:0;}
-  #reader-date svg {width:11px;height:14px;}
+  #reader-date svg {width:15px;}
   .reader-meta {margin-bottom:20px;}
   .reader-cover {width:min(32vw,134px);max-height:200px;}
   .font-credit {padding:26px 8px max(12px,env(safe-area-inset-bottom));}
