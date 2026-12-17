@@ -42,7 +42,6 @@ function showDetail(id) {
 }
 let archiveMode='list';
 let disconnectGallery=()=>{};
-try { if (localStorage.getItem('archiveMode')==='grid') archiveMode='grid'; } catch {}
 function finishedType(node, art) {
  if(!art) return;
  const text=el('span','print-text',node.textContent);
@@ -73,7 +72,6 @@ function createModeSwitch(nav) {
    const wasScrolled=section && $('#archive').getBoundingClientRect().top < nav.getBoundingClientRect().bottom-2;
    archiveMode=mode;setMode();
    if(wasScrolled) section.scrollIntoView({behavior:'instant',block:'start'});
-   try { localStorage.setItem('archiveMode',mode); } catch {}
   };
   controls.append(button);
  }
