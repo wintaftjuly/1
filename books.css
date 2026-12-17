@@ -326,6 +326,11 @@
   padding-left:1em;
   border-left:2px solid var(--oxide);
 }
+.reader-text .headed-quote h4 {margin:0 0 .15em;font-size:1.25em;}
+.reader-text .headed-quote h4 + p:only-of-type,
+.reader-text .headed-quote h4 + p:has(+ p) {margin-bottom:1.15em;}
+.reader-text .headed-quote p:last-child {margin-bottom:0;}
+.reader-text .quote-note {color:var(--red-ink);font-size:.8em;line-height:0;}
 .reader-text .page-end:not(:last-child) {
   margin-bottom:2.86em;
   margin-bottom:calc(1em + 1lh);

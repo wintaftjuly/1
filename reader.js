@@ -89,7 +89,28 @@ function renderBlocks(article,blocks,page,showFolios){
   };
   article.append(button);
  };
- for(const s of blocks){
+ for(let i=0;i<blocks.length;i++){
+  const s=blocks[i];
+  // A heading inside a Notion quote introduces one continuous quotation.
+  const quotedTitle=s.match(/^> #{1,3} (?:\* )?(.+)$/);
+  if(quotedTitle&&!showFolios){
+   const quote=el('blockquote','headed-quote'),title=el('h4');
+   inline(title,quotedTitle[1].replace(/^\*\*(.+)\*\*$/,'$1'));
+   quote.append(title);
+   while(blocks[i+1]?.startsWith('> ')&&!/^> #{1,3} /.test(blocks[i+1])){
+    const lines=blocks[++i].replace(/^> /gm,'').split('\n');
+    const p=el('p');
+    for(const [j,line] of lines.entries()){
+     if(j)p.append('\n');
+     const note=line.match(/^(\*{1,2}) (\*\*.+?\*\*.*)$/);
+     if(note)p.append(el('sup','quote-note',note[1]+' '));
+     inline(p,note?note[2]:line);
+    }
+    quote.append(p);
+   }
+   article.append(quote);
+   continue;
+  }
   const index=s.match(/^\[\[child:(\d+)\]\]$/);
   if(index){group=null;child(page.children[Number(index[1])]);continue;}
   if(s==='---'){group=null;article.append(el('hr'));continue;}
